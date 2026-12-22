@@ -11,8 +11,15 @@ const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 const sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
 const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k];
 function surface(w,h=w){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')}
-const ground=surface(3600,2520),signs=surface(1024,1024);
-ground.setTransform(12,0,0,12,1800,1260);
+const texWidth=2240,texHeight=3840,texScale=8,shadowSpan=560;
+const ground=surface(1),signs=surface(1);
+function resetMesh(){
+ seed=1923;frame=identity;count=nSign=0;occluders.length=0;
+ ground.canvas.width=texWidth;ground.canvas.height=texHeight;
+ ground.setTransform(texScale,0,0,texScale,texWidth/2,texHeight/2);
+ signs.canvas.width=signs.canvas.height=1024;
+ data=new Float32Array(STRIDE*900000);bits=new Uint32Array(data.buffer)
+}
 let nSign=0;
 function plaque(name){
  const id=nSign++,u=id%4*256,v=floor(id/4)*64,s=signs;
@@ -42,7 +49,7 @@ function frameObject(builder,offset=0){
   occluders.push({start,end:count,at,offset})
  }
 }
-let count=0, data=new Float32Array(STRIDE*300000),bits=new Uint32Array(data.buffer);
+let count=0,data,bits;
 function write(p,cc,nn,uv){
  const [a,b,c,s,h]=frame;
  let j=count++*STRIDE;
@@ -84,7 +91,7 @@ function shadow(x,z,w,d,strength=.3){
 }
 function cameraBasis({a,e,x,z,y,span,dx,dy},w,h){
  const r=[cos(a),0,-sin(a)],u=[-sin(a)*sin(e),cos(e),-cos(a)*sin(e)],n=[sin(a)*cos(e),sin(e),cos(a)*cos(e)];
- const scale=h/span,dist=span*3.3;
+ const scale=h/span,dist=span*(3.3+2.8*clamp((span-75)/210,0,1))/max(.0000001,1-clamp((e-1.16)/(.5*PI-1.16),0,1));
  return {r,u,n,target:[x,y,z],scale,dist,dx,dy,w,h}
 }
 function project(v,p){
@@ -105,11 +112,11 @@ out vec3 P,N,C,S;
 out vec2 uv;
 flat out int M;
 void main(){
- vec3 shadows=vec3(dot(xyz,R)/191.,dot(xyz,U)/191.,-dot(xyz,sun)/210.);
+ vec3 shadows=vec3(dot(xyz,R)/${shadowSpan/2}.,dot(xyz,U)/${shadowSpan/2}.,-dot(xyz,sun)/210.);
  if(baking){gl_Position=vec4(shadows,1.);return;}
  vec3 q=xyz-center;
  float z=dot(n,q),w=1.-z/distanceToEye;
- gl_Position=vec4(vec2(dot(r,q),dot(u,q))*screen.xy+screen.zw*w,-z/350.,w);
+ gl_Position=vec4(vec2(dot(r,q),dot(u,q))*screen.xy+screen.zw*w,-z/620.,w);
  S=shadows*.5+.5; P=xyz; N=normal; C=paint.rgb; M=int(paint.w*255.+.5); uv=st;
 }`;
 const fragmentSource=`#version 300 es
@@ -133,14 +140,16 @@ void main(){
  vec3 a=normalize(N);
  if(dot(a,n)<0.)a=-a;
  float lambert=max(dot(a,sun),0.);
- vec3 t=S;t.z-=.00016+texel*(1.-lambert)*1.02;
+ // Bias covers the filter footprint on the wider shadow map, including at a grazing angle.
+ float slope=min(1.7,sqrt(max(0.,1.-lambert*lambert))/max(lambert,.001));
+ vec3 t=S;t.z-=.00008+texel*(.1+2.18*slope);
  vec2 b=texel*vec2(.76,.35);
  float shade=.25*(texture(shadows,t+vec3(b,0.))+texture(shadows,t-vec3(b,0.))+texture(shadows,t+vec3(-b.y,b.x,0.))+texture(shadows,t+vec3(b.y,-b.x,0.)));
  float light=lambert*shade;
  vec3 color=C,glow=vec3(0.);
  float grain=hash(gl_FragCoord.xy)-.5;
  if(M==1){
-  color=texture(earth,P.xz/vec2(300.,210.)+.5).rgb;
+  color=texture(earth,P.xz/vec2(${texWidth/texScale}.,${texHeight/texScale}.)+.5).rgb;
  }else if(M==2){
   float t=uv.x*19.;
   float stripe=lines(t,.14),thin=lines(t+.24,.055);
@@ -175,11 +184,11 @@ void main(){
  result=vec4(finalColor+grain*.019,1.);
 }`;
 function createRenderer(canvas,gl){
- const program=gl.createProgram();
+ const program=gl.createProgram(),textures=[];
  for(const [source,type] of [[vertexSource,gl.VERTEX_SHADER],[fragmentSource,gl.FRAGMENT_SHADER]]){
   const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);
   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
-  gl.attachShader(program,sh)
+  gl.attachShader(program,sh);gl.deleteShader(sh)
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
@@ -189,7 +198,7 @@ function createRenderer(canvas,gl){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,i!==0,24,offset)
  }
  function tex(i,name){
-  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+  const t=gl.createTexture();textures.push(t);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
   for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
   gl.uniform1i(U[name],i);return t
@@ -209,7 +218,7 @@ function createRenderer(canvas,gl){
  gl.bindTexture(gl.TEXTURE_2D,null);gl.uniform1i(U.baking,1);gl.viewport(0,0,size,size);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,count);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(U.baking,0);
- return (v,night)=>{
+ const paint=(v,night)=>{
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   for(let i of ['r','u','n'])gl.uniform3fv(U[i],v[i]);
@@ -217,7 +226,12 @@ function createRenderer(canvas,gl){
   gl.uniform4f(U.screen,2*v.scale/v.w,2*v.scale/v.h,2*v.dx/v.w,-2*v.dy/v.h);
   gl.uniform1f(U.night,night);
   visibleBatches(v,(start,end)=>gl.drawArrays(gl.TRIANGLES,start,end-start))
- }
+ };
+ paint.dispose=()=>{
+  gl.deleteFramebuffer(fb);textures.forEach(t=>gl.deleteTexture(t));
+  gl.deleteBuffer(buffer);gl.deleteProgram(program)
+ };
+ return paint
 }
 function visibleBatches(v,drawBatch){
   let start=0;
@@ -234,8 +248,8 @@ function visibleBatches(v,drawBatch){
 }
 // A cached top view uses the same faces & map projection even if graphics acceleration is unavailable.
 function planRenderer(canvas){
- const m=surface(3000,2100),g=canvas.getContext('2d'),tri=[];
- m.setTransform(10,0,0,10,1500,1050);m.drawImage(ground.canvas,-150,-105,300,210);
+ const m=surface(texWidth,texHeight),g=canvas.getContext('2d'),tri=[];
+ m.setTransform(texScale,0,0,texScale,texWidth/2,texHeight/2);m.drawImage(ground.canvas,-140,-240,280,480);
  for(let j=0;j<count*6;j+=18){
   if(data[j+1]+data[j+7]+data[j+13]>.1&&abs((bits[j+4]<<16)>>24)>5)tri.push(j)
  }
@@ -249,7 +263,7 @@ function planRenderer(canvas){
  return (v,night)=>{
   const p=canvas.width/v.w;g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);
   g.translate(p*(v.w/2+v.dx),p*(v.h/2+v.dy));g.scale(v.scale*p,v.scale*p);
-  g.translate(-v.target[0],-v.target[2]);g.drawImage(m.canvas,-150,-105,300,210);
+  g.translate(-v.target[0],-v.target[2]);g.drawImage(m.canvas,-140,-240,280,480);
   canvas.style.filter=night?'brightness(55%) saturate(70%) hue-rotate(15deg)':''
  }
 }

@@ -13,7 +13,7 @@
 <canvas id="wash" aria-hidden="true"></canvas>
 <main id="stage" aria-label="红楼梦三维导览">
 <canvas id="scene" tabindex="0" aria-label="荣国府、宁国府与大观园地图，可用方向键移动，按加减号缩放，按斜线搜索。"></canvas>
-<div id="pins"></div><div id="mist"></div>
+<div id="streets" aria-hidden="true" hidden></div><div id="pins"></div><div id="mist"></div>
 </main>
 <header>
 <button id="home" aria-label="红楼漫游，回到全景">
@@ -34,6 +34,10 @@
 <button id="info" class="round" aria-label="使用与图源说明" title="使用与图源说明"><i data-i="info"></i></button>
 </div></div>
 </header>
+<div class="paper" id="eras" role="group" aria-label="大观园建造时期">
+<button id="before" aria-pressed="false">建园前</button>
+<button id="after" aria-pressed="true">建园后</button>
+</div>
 <div id="scope" hidden><button class="paper" id="up"><i data-i="left"></i><span></span><i data-i="x"></i></button></div>
 <aside id="controls" aria-label="地图操作">
 <button id="north" aria-label="恢复正北方向" title="恢复正北方向" class="paper">
@@ -66,18 +70,18 @@
 <article id="detail" class="paper fly" aria-live="polite" hidden></article>
 <dialog id="about" class="paper">
  <div class="line"><h2>关于红楼漫游</h2><button class="round" id="closeAbout" aria-label="关闭说明"><i data-i="x"></i></button></div>
- <p>这是一幅可以转动的《红楼梦》文学地图。点三块深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
+ <p>这是一幅可以转动的《红楼梦》文学地图。点深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
  <h3>怎样游览</h3>
  <p>拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。手机上单指旋转，双指平移或缩放。俯视时单指也能平移。按 / 搜索，Esc 返回，导览中按左右方向键切换站点。</p>
  <h3>布局依据</h3>
- <p>两府沿宁荣街展开，园子向西偏，东边留出会芳园。总图取黄云皓的院落分路和水系，参照王朝阳图中的夹道与前后院，再对照曾保泉图的居所关系。为方便从屏幕上读图，压缩了纵深，放宽了桥和道路。</p>
+ <p>选「俯视」可看正北向等比例平面。以宁荣街一侧两府外墙的总面宽为 1，至后街的进深在建园前约为 1.42，建园后约为 1.76。建园前，私巷从宁荣街直通后街。建园后，两府向北拓展，大观园跨过私巷，怡红院往东南伸出。名录和导览收录两个时期的地点，进入大观园时自动切换到建园后。</p>
  <ul>
  <li><a href="https://ny.zdline.cn/h5/article/detail.do?artId=75616" target="_blank" rel="noopener noreferrer">黄云皓｜梦舆图 · 手绘出的贾府地理志 ↗</a></li>
  <li><a href="https://www.sohu.com/a/741823724_121730754" target="_blank" rel="noopener noreferrer">王朝阳｜宁荣府大观园图 ↗</a></li>
  <li><a href="https://epaper.neamco.com/gmrb/html/2021-09/15/nw.D110000gmrb_20210915_1-16.htm" target="_blank" rel="noopener noreferrer">《光明日报》对曾保泉图的解读 ↗</a></li>
  </ul>
  <h3>怎样读这张图</h3>
- <p>各家复原图有出入。这里采用潇湘馆在西、怡红院在东的画法。会芳园、梨香院等地点跨越不同回目，图中并置以便查找。院墙、尺寸、屋色和植物为艺术示意，导览按情节选站，省略了部分过道和折返。</p>
+ <p>以黄云皓两期总平面图和大观园详图为主要依据，参照王朝阳图的夹道和前后院、曾保泉图的居所关系。比例取自图面，无法据此推算实际米数。两期仅对照主要格局，部分配房、门廊、花木及建筑高度为示意。导览按情节选站，省略了部分过道和折返。</p>
  <p>讲解以《红楼梦》前八十回为线索，各地点附原文入口。回目、匾额和用字可能因版本而异。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>

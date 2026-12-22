@@ -2,8 +2,8 @@
 // No downloads or remote rendering for browsers with hardware acceleration disabled.
 function softwareRenderer(canvas){
  const f=data,bits32=bits,g=canvas.getContext('2d'),sheet=surface(1);
- const earth=ground.getImageData(0,0,3600,2520).data,labels=signs.getImageData(0,0,1024,1024).data;
- const sunSize=2048,ss=sunSize/382,shadows=new Float32Array(sunSize*sunSize);
+ const earth=ground.getImageData(0,0,texWidth,texHeight).data,labels=signs.getImageData(0,0,1024,1024).data;
+ const sunSize=2048,ss=sunSize/shadowSpan,shadows=new Float32Array(sunSize*sunSize);
  const ceil=Math.ceil;
  function raster(v,w,h,depth,ids,lightPass){
   const {target:[tx,ty,tz],r:[rx,ry,rz],u:[ux,uy,uz],n:[nx,ny,nz]}=v;
@@ -89,7 +89,7 @@ function softwareRenderer(canvas){
   const {target:[tx,ty,tz],r:[rx,ry,rz],u:[ux,uy,uz],n:[nx,ny,nz]}=v;
   const k=w/v.w,s=v.scale*k,ox=w*.5+k*v.dx-.5,oy=h*.5+k*v.dy-.5,inv=1/v.dist;
   const glow=night?1:0;
-  let j=-1,M=0,R=0,G=0,B=0,lambert=0,ambient=0,noise=0,gidx=0;
+  let j=-1,M=0,R=0,G=0,B=0,lambert=0,bias=0,ambient=0,noise=0,gidx=0;
   for(let row=0,index=0;row<h;row++){
    const a=(oy-row)/s;
    for(let x=0;x<w;x++,index++){
@@ -103,19 +103,20 @@ function softwareRenderer(canvas){
      const A=(nn<<24)>>24,T=(nn<<16)>>24,C=(nn<<8)>>24;
      const flip=(A*nx+T*ny+C*nz<0?-1:1)/127;
      lambert=max(0,(A*sx+T*sy+C*sz)*flip);ambient=.035*T*flip;
+     bias=.05+1.52/ss*min(1.7,sqrt(max(0,1-lambert*lambert))/max(lambert,.001));
      gidx=j/18*8
     }
     let light=0;
     if(lambert>0){
      const px=(sunSize*.5+(X*ax+Y*ay+Z*az)*ss)|0,py=(sunSize*.5-(X*bx+Y*by+Z*bz)*ss)|0;
-     const t=px+py*sunSize,z=sx*X+sy*Y+sz*Z+.103+.33*(1-lambert);
+     const t=px+py*sunSize,z=sx*X+sy*Y+sz*Z+bias;
      if(fast)light=z>=shadows[t]?lambert:0;
      else light=.25*lambert*((z>=shadows[t-1])+(z>=shadows[t+1])+(z>=shadows[t-sunSize])+(z>=shadows[t+sunSize]))
     }
     let r=R,g=G,bv=B,lr=0,lg=0,lb=0,scale=1;
     noise=((Math.imul(index,1693745439)>>>24)/255)-.5;
     if(M===1){
-     const t=4*(((Z*12+1260)|0)*3600+((X*12+1800)|0));
+     const t=4*(((Z*texScale+texHeight/2)|0)*texWidth+((X*texScale+texWidth/2)|0));
      r=earth[t];g=earth[t+1];bv=earth[t+2];lr=5;lg=9;lb=12
     }else if(M===2||M===3||M>=10){
      const xx=X-f[j],yy=Y-f[j+1],zz=Z-f[j+2],t=gidx;

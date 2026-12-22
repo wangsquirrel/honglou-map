@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'src'
 OUTPUT = ROOT / 'docs'
-SCRIPTS = ('render', 'software', 'architecture', 'garden', 'estate', 'atlas', 'ui', 'app')
+SCRIPTS = ('render', 'software', 'architecture', 'layout', 'garden', 'estate', 'atlas', 'ui', 'app')
 
 
 def read(name):

@@ -1,14 +1,20 @@
-const state={id:null,zone:-1,top:false,night:false,show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
-let scene=$('scene'),flat=false,software=false,render,W,H,cam,view,raf,move,timer,returnCam;
+const params=new URLSearchParams(location.search);
+const state={id:null,zone:-1,early:params.get('era')==='before',top:params.get('view')==='plan',night:false,show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
+let scene=$('scene'),flat=false,software=false,gl,render,W,H,cam,view,raf,move,timer,returnCam;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone=()=>W<=700&&H>570,compact=()=>W<=780||H<=570;
-const groups=[
- {name:'荣国府',x:-77,z:85,h:10,cx:-73,cz:50,sx:151,sz:120},
- {name:'宁国府',x:73,z:85,h:10,cx:73,cz:22,sx:158,sz:180},
- {name:'大观园',x:-43,z:-53,h:18,cx:-45,cz:-38,sx:211,sz:148}
-];
-const names=['xiao','yi','rongxi','main','bao','tian','matriarch','qin','dao','shrine','cui','qiu','feng','ou','wang','gate','jia','keqing','zi','tu','she','tower','ning','rong'];
-const ordered=[...new Set([...names,...places.map(p=>p.id)])].map(id=>byId[id]);
+const groups=[{name:'荣国府'},{name:'宁国府'},{name:'大观园'}];
+function updateGroups(){
+ for(const [j,x] of survey.axes.entries()){
+  const north=state.early?44:j===0?380:44;
+  Object.assign(groups[j],{x:X(x),z:Z(1462),h:8.8,cx:X(x),cz:Z((north+1480)/2),sx:132,sz:(1480-north)*survey.scale+10})
+ }
+ Object.assign(groups[2],{x:X(GX(575)),z:Z(GZ(564)),h:13,cx:X(466),cz:Z(162),sx:153,sz:186})
+}
+const names=['xiao','yi','rongxi','main','bao','tian','matriarch','hall','ninghall','qin','dao','shrine','cui','qiu','feng','ou','wang','gate','jia','keqing','zi','tu','she','tower','ning','rong'];
+const beforeNames=['rongxi','main','tian','matriarch','hall','ninghall','feng','shrine','pear','you','she','wang','flower','deng','xi','keqing','office'];
+function inOrder(list){return [...new Set([...list,...places.map(p=>p.id)])].map(id=>byId[id])}
+const lateList=inOrder(names),earlyList=inOrder(beforeNames);
 function makeMarkers(){
  function make(p,index){
   const el=document.createElement('button');p.el=el;
@@ -19,6 +25,76 @@ function makeMarkers(){
  }
  groups.forEach(make);places.forEach(p=>make(p,-1))
 }
+// Use the margins at full extent so labels don't cover the courtyards.
+// Leader endpoints stay on the same projected roof points when the aspect ratio changes.
+function marginLabels(v,seen){
+ if(W<660||state.panel||state.id||move||state.zone!==-1||abs(cam.x)+abs(cam.z)>.01)return false;
+ const base=panorama();
+ if(abs(base.a-cam.a)+abs(base.e-cam.e)+abs(base.span-cam.span)>.001)return false;
+ let edge=0;
+ for(const x of both)for(const z of both){
+  const [u]=project(v,[136*x,0,(halfDepth+12)*z]);
+  edge=max(edge,abs(u-W/2))
+ }
+ const space=W/2-edge;
+ if(space<(compact()?151:214))return false;
+ const early=state.early,plan=state.top,short=H<570;
+ const lists=short?
+  [early?['feng','matriarch','rongxi',0]:[2,'xiao','rongxi',0],['tian','main','ninghall',1]]:
+  early?[
+   ['pear','feng','matriarch','rongxi','flower','hall','she',0],
+   ['xi','tian','deng','main','you','shrine','keqing','ninghall',1]
+  ]:[
+   ['bao',2,'xiao','feng','matriarch','rongxi','hall',0],
+   ['xi','ao','tian','yi','main','shrine','keqing','ninghall',1]
+  ];
+ if(!short&&plan&&H>=810){
+  if(!early){lists[0].push('dao','qiu','flower');lists[1].push('cui','deng','you')}
+  else{lists[0].push('wang');lists[1].push('office')}
+ }
+ const top=short?73:113,end=H-(short?86:123);
+ const gap=min(short?42:57,(end-top)/(max(...lists.map(l=>l.length))-1));
+ for(const i of [0,1]){
+  const k=i===0?-1:1;
+  const items=lists[i].map(id=>{
+   const major=typeof id==='number',p=major?groups[id]:byId[id];
+   const [x,y]=project(v,[p.x,flat?0:p.h*.81,p.z]);
+   return {el:p.el,major,x,y}
+  }).sort((a,b)=>a.y-b.y||k*(b.x-a.x));
+  let lower=top;
+  for(const [index,{el,major,x,y}] of items.entries()){
+   const width=major?(compact()?86:102):compact()?79:94,height=major?(compact()?30:35):compact()?27:30;
+   const mid=clamp(y,lower,end-gap*(items.length-index-1));
+   lower=mid+gap;
+   const offset=plan?0:(H/2-mid)*.36;
+   const start=Math.round(W/2+k*(edge+clamp((space-164)*.45,16,95))+offset-k*edge*(plan?0:.24));
+   const l=i===0?start-width:start,t=Math.round(mid-height/2);
+   const a=Math.atan2(y-mid,x-start);
+   const style=el.style;
+   style.setProperty('--line',hypot(x-start,y-mid)+'px');
+   style.setProperty('--angle',a+'rad');
+   style.setProperty('--origin',i===0?'100%':'0%');
+   style.setProperty('--dot-x',x-l-1+'px');style.setProperty('--dot-y',y-t-1+'px');
+   style.width=width+'px';style.transform='translate3d('+l+'px,'+t+'px,0)';
+   el.hidden=false;el.classList.remove('active');el.classList.add('side');seen.add(el)
+  }
+ }
+ return true
+}
+function streetLabels(v,overview){
+ const el=$('streets');el.hidden=!state.show||!state.top||!overview;
+ if(el.hidden)return;
+ const items=[['后　街',594,rear-24],['宁 荣 街',594,1502],['私巷',594,1263],['仪　门',335,1215],['仪　门',855,1278]];
+ if(state.early)items.push(['东大院',335,319],['会芳园',647,297]);
+ else items.push(['会芳园',869,49]);
+ el.replaceChildren(...items.map(([text,x,y])=>{
+  const name=document.createElement('span'),[u,t]=project(v,[X(x),0,Z(y)]);
+  name.textContent=text;
+  name.style.left=u+'px';name.style.top=t+'px';
+  if(x===594&&y===1263||text==='会芳园')name.className='vertical';
+  return name
+ }))
+}
 function pinLayout(v){
  const seen=new Set(),rects=[],m=compact(),all=state.zone===-1,solo=state.id,clutter=state.panel||solo,shift=m?14:16;
  const leftLimit=clutter&&!phone()?(H<571?303:390):8;
@@ -27,24 +103,37 @@ function pinLayout(v){
   const el=p.el,[x,y,depth]=project(v,[p.x,flat?0:p.h,p.z]);
   if(depth>v.dist*.8)return;
   const height=major?(m?30:35):(m?27:30),width=major?(m?86:102):p.name.length*(m?13:14)+(m?17:23);
-  const l=Math.round(x-width/2),t=Math.round(y-height-shift),b=t+height;
+  let l=Math.round(x-width/2);
+  const t=Math.round(y-height-shift),b=t+height;
+  el.classList.remove('side');
+  if(major){
+   const a=project(v,[groups[0].x,groups[0].h,groups[0].z])[0],c=project(v,[groups[1].x,groups[1].h,groups[1].z])[0];
+   if(phone()&&b>H-268)l=min(l,W-62-width);
+   if(c>a&&p===groups[0])l=min(l,Math.round((a+c)*.5-width-6));
+   if(c>a&&p===groups[1])l=max(l,Math.round((a+c)*.5+6));
+   if(x<l+4||x>l+width-4)return;
+   el.style.setProperty('--stem',Math.round(x-l-1)+'px')
+  }
   const head=t<((l<230||l+width>W-(W>980?431:190))?(m?69:89):16);
   if(l<leftLimit||l+width>W-7||head||b>btm)return;
-  if(state.zone>=0&&t<(W>1160?78:111)&&abs(x-W/2)<130)return;
+  if(!clutter&&!(major&&H<570)&&t<(state.zone>=0?(W>1160?78:111):phone()?109:79)&&abs(x-W/2)<133)return;
   if(!phone()&&l+width>W-85&&b>H-351)return;
   if(phone()&&!clutter&&l+width>W-61&&b>H-268)return;
   if(rects.some(([a,b,c,d])=>l<c+(m?5:10)&&l+width>a-(m?5:10)&&t<d+(m?12:19)&&t+height>b-(m?12:19)))return;
   rects.push([l,t,l+width,b]);seen.add(el);
   el.hidden=false;el.style.width=width+'px';el.style.transform='translate3d('+l+'px,'+t+'px,0)';el.classList.toggle('active',important)
  }
- if(state.show){
+ const overview=state.show&&marginLabels(v,seen);
+ streetLabels(v,overview);
+ if(state.show&&!overview){
   if(solo){if(!state.lens)place(byId[solo],false,true)}
   else{
    let far=cam.span*W/H>(phone()?207:247)&&cam.span>158;
-   if(all&&far)groups.forEach(g=>place(g,true));
+   if(all&&far)groups.forEach((g,i)=>{if(!state.early||i!==2)place(g,true)});
+   const ordered=state.early?earlyList:lateList;
    for(let j=0;j<ordered.length;j++){
     let p=ordered[j];
-    if(!all&&p.zone!==state.zone)continue;
+    if(!p.present||!all&&p.zone!==state.zone)continue;
     if(all&&far){
      if(j>=(phone()?9:W<950?9:state.top?19:13))continue;
      if(p.id==='tower'||p.id==='ning'||p.id==='rong')continue
@@ -57,16 +146,32 @@ function pinLayout(v){
  $('needle').setAttribute('transform','rotate('+(Math.atan2(sin(cam.a),cos(cam.a)*sin(cam.e))*180/PI)+' 24 24)');
  $('plus').disabled=cam.span<=minSpan()+.01;$('minus').disabled=cam.span>=maxSpan()-.01
 }
-const minSpan=()=>max(13,12*H/W),maxSpan=()=>max(358,497*H/W);
+const minSpan=()=>max(13,12*H/W),maxSpan=()=>max(830,550*H/W);
+// Fit the projected board to the viewport. Use one scale factor for both axes,
+// including on narrow phones, and keep space for period and camera controls.
+function fit(cx,cz,w,d,a,e){
+ const top=H<=570?61:phone()?116:W<620?116:84,bottom=compact()?77:96,side=compact()?9:26;
+ const p={x:cx,z:cz,y:3.5,a,e,span:d,dx:0,dy:0};
+ for(let n=0;n<4;n++){
+  const v=cameraBasis(p,W,H);
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  for(const x of both)for(const z of both)for(const y of [-3,8]){
+   const [u,f]=project(v,[cx+x*w*.5,y,cz+z*d*.5]);
+   l=min(l,u);r=max(r,u);t=min(t,f);b=max(b,f)
+  }
+  if(n===3){
+   p.dx=(W-l-r)*.5;p.dy=(H+top-bottom-t-b)*.5
+  }else p.span=clamp(p.span*max((r-l)/max(130,W-side*2),(b-t)/max(H*.54,H-top-bottom)),minSpan(),maxSpan())
+ }
+ return p
+}
 function panorama(){
- let top=state.top||flat,q=H/W;
- let a=top?0:phone()?.302:.217,e=top?PI/2:phone()?1.01:.784;
- let span=top?max(267,330*q):max(226,(phone()?233+max(0,353-W)*.45:347)*q);
- return {x:phone()&&!top?-17:0,z:top?0:9,y:3.5,a,e,span,dx:0,dy:top?2:-4+(phone()?clamp(H*.5-W*.32-277,-H*.11,0):0)}
+ const top=state.top||flat,portrait=W/H<.84;
+ return fit(0,0,272,halfDepth*2+24,top?0:portrait?.055:.32,top?PI/2:portrait?1.12:.85)
 }
 function district(j){
  const p=groups[j],up=flat||state.top;
- return {x:p.cx,z:p.cz+3,y:3.6,a:up?0:j===1?-.13:.1,e:up?PI/2:j===2?.86:.93,span:max(p.sz*(up?1.16:1.04),p.sx*H/W*1.08),dx:0,dy:2}
+ return fit(p.cx,p.cz,p.sx,p.sz,up?0:j===1?-.13:.1,up?PI/2:j===2?.86:.93)
 }
 function focusPose(p){
  const box=$('detail'),dx=phone()?0:(box.offsetWidth+18)*.5,dy=phone()?-box.offsetHeight*.5-17:0;
@@ -79,6 +184,9 @@ function updateButtons(){
  document.body.classList.toggle('busy',!!(state.id||state.panel));
  press($('top'),!state.id&&state.top);press($('world'),!state.id&&!state.top);
  press($('directory'),state.panel==='catalog');press($('journeys'),!!state.route||state.panel==='routes');
+ $('eras').hidden=state.zone>=0||!!state.id||!!state.panel;
+ press($('before'),state.early);press($('after'),!state.early);
+ $('tips').textContent=state.top&&state.zone<0?'总面宽 ∶ 进深　1 ∶ '+(2*halfDepth/(X(survey.east)-X(survey.west))).toFixed(2):state.top?'拖动平移　滚轮缩放':'拖动旋转　右键平移　滚轮缩放';
  $('scope').hidden=state.zone<0||!!state.id||!!state.panel;
  if(state.zone>=0)$('up').querySelector('span').textContent=zones[state.zone]+' · 返回全图';
  $('panel').hidden=!state.panel;$('catalog').hidden=state.panel!=='catalog';$('routes').hidden=state.panel!=='routes';
@@ -119,10 +227,23 @@ function clearSelection(){
  stopAuto();state.route=null;state.id=null;state.panel='';state.fromList=false;state.lens=0;
  if(location.hash.startsWith('#place='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
+function syncUrl(){
+ const u=new URL(location.href);
+ if(state.early)u.searchParams.set('era','before');else u.searchParams.delete('era');
+ if(state.top)u.searchParams.set('view','plan');else u.searchParams.delete('view');
+ if(u.href!==location.href)try{history.replaceState(null,'',u)}catch{}
+}
+function switchEra(early,auto=false){
+ if(early===state.early)return;
+ clearSelection();state.early=early;state.zone=-1;returnCam=null;
+ mountWorld();updateButtons();syncUrl();flyTo(panorama(),0);
+ if(auto)toast('已切换至建园后')
+}
 function home(top=false){
- clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();flyTo(panorama())
+ clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();syncUrl();flyTo(panorama())
 }
 function openZone(j){
+ if(j===2)switchEra(false,true);
  clearSelection();state.zone=j;returnCam=null;state.show=true;labelsButton();updateButtons();flyTo(district(j))
 }
 function closeView(){
@@ -143,6 +264,7 @@ function drawer(which,search=false,q='',back=false){
 }
 function go(id,route=null,i=0,auto=false){
  const fromList=state.panel==='catalog'||state.fromList;
+ if(!byId[id].present)switchEra(false,true);
  if(!state.panel&&!state.id)returnCam={...(move?move.to:cam)};
  stopAuto();
  Object.assign(state,{id,route,step:i,lens:0,panel:'',playing:auto,fromList});
@@ -181,7 +303,7 @@ function manual(){stopAuto();move=null}
 function pan(x,y){
  let v=cameraBasis(cam,W,H),s=x/v.scale,t=y/v.scale/max(.34,sin(cam.e));
  cam.x=clamp(cam.x-s*cos(cam.a)-t*sin(cam.a),-145,145);
- cam.z=clamp(cam.z+s*sin(cam.a)-t*cos(cam.a),-98,98)
+ cam.z=clamp(cam.z+s*sin(cam.a)-t*cos(cam.a),-halfDepth-6,halfDepth+6)
 }
 function zoom(k,x,y){
  manual();
@@ -193,7 +315,7 @@ function pickAt(x,y){
  if(state.panel){closeView();return}
  let best=1,id;
  for(let p of places){
-  if(state.id===p.id||state.zone>=0&&!state.id&&p.zone!==state.zone)continue;
+  if(!p.present||state.id===p.id||state.zone>=0&&!state.id&&p.zone!==state.zone)continue;
   const [u,v,d,k]=project(view,[p.x,flat?0:p.h*.58,p.z]);
   if(k<0||d>view.dist*.85)continue;
   const score=hypot((u-x)/max(12,p.size*.23*k),(v-y)/max(10,p.size*.17*k));
@@ -203,7 +325,9 @@ function pickAt(x,y){
 }
 const touches=new Map();
 function bindEvents(){
- $('home').onclick=$('reset').onclick=$('world').onclick=$('up').onclick=()=>home();
+ $('home').onclick=$('reset').onclick=$('world').onclick=()=>home();
+ $('up').onclick=()=>home(state.top);
+ $('before').onclick=()=>switchEra(true);$('after').onclick=()=>switchEra(false);
  $('top').onclick=()=>home(true);
  $('north').onclick=()=>{manual();flyTo({...cam,a:0},410)};
  $('search').onclick=()=>drawer('catalog',true);
@@ -286,25 +410,36 @@ function bindEvents(){
   }
  })
 }
-function boot(){
- buildWorld();
- try{
-  const gl=scene.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
-  if(!gl)throw Error('WebGL2 unavailable');
-  render=createRenderer(scene,gl);
-  scene.addEventListener('webglcontextlost',e=>{e.preventDefault();stopAuto();toast('正在恢复三维视图…')});
-  scene.addEventListener('webglcontextrestored',()=>location.reload(),{once:true})
- }catch(e){
-  const replacement=scene.cloneNode(false);scene.replaceWith(replacement);scene=replacement;
-  try{render=softwareRenderer(scene);software=true}
+function mountWorld(){
+ render?.dispose?.();render=null;
+ buildWorld();updateGroups();
+ if(gl){
+  try{render=createRenderer(scene,gl)}
   catch(err){
-   console.warn(err.message);flat=state.top=true;render=planRenderer(scene);
-   $('world').hidden=true;$('north').hidden=true;$('tips').textContent='拖动平移　滚轮缩放';toast('已切换为俯视图')
+   console.warn(err.message);
+   const replacement=scene.cloneNode(false);scene.replaceWith(replacement);scene=replacement;gl=null
   }
  }
- data=bits=null;ground.canvas.width=signs.canvas.width=1;
+ if(!gl){
+  if(!flat)try{render=softwareRenderer(scene);software=true}
+  catch(err){
+   console.warn(err.message);flat=state.top=true;software=false;
+   $('world').hidden=true;$('north').hidden=true;$('tips').textContent='拖动平移　滚轮缩放';toast('已切换为俯视图')
+  }
+  if(flat)render=planRenderer(scene)
+ }
+ data=bits=null;ground.canvas.width=signs.canvas.width=1
+}
+function boot(){
+ const id=location.hash.startsWith('#place=')?location.hash.slice(7):'';
+ if(byId[id]?.zone===2)state.early=false;
+ building=frameObject(building);wing=frameObject(wing);gallery=frameObject(gallery,3.2);tree=frameObject(tree,3);
+ gl=scene.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+ mountWorld();syncUrl();
+ scene.addEventListener('webglcontextlost',e=>{e.preventDefault();stopAuto();toast('正在恢复三维视图…')});
+ scene.addEventListener('webglcontextrestored',()=>location.reload(),{once:true});
  makeMarkers();listRoutes();bindEvents();updateButtons();resize();
- const id=location.hash.slice(7);if(location.hash.startsWith('#place=')&&Object.hasOwn(byId,id))go(id);
+ if(Object.hasOwn(byId,id))go(id);
  requestAnimationFrame(()=>{$('loading').hidden=true})
 }
 try{boot()}catch(err){$('loading').textContent='地图暂时无法加载，请刷新页面或使用新版浏览器。';console.error(err)}

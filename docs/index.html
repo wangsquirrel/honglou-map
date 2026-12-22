@@ -60,7 +60,7 @@ footer{position:absolute;bottom:var(--foot);left:var(--mx);line-height:1.92;font
 .pin{position:absolute;left:0;top:0;pointer-events:auto;height:30px;white-space:nowrap;box-shadow:0 1px 3px #41260e29,0 4px 12px #2e230e31;border:1px solid #fff8df;border-radius:6px;color:#2d3c30;font-size:13px;font-weight:630;letter-spacing:1px;background:#fffdf3fa;gap:6px;backdrop-filter:none}
 .pin.major{background:#183e36;color:#ffe3a8;border-color:#e3c18b;box-shadow:0 2px 4px #21140c33,0 4px 14px #273a2d3b;font:700 15px/1 var(--serif);height:35px;letter-spacing:1.55px}
 .pin svg{width:18px;height:18px;stroke-width:1.55}
-.pin:before,.pin:after{position:absolute;top:100%;left:50%;content:"";width:2px;height:14px;transform:translateX(-50%);background:#fff9e8;box-shadow:0 1px 4px #2e140d77}
+.pin:before,.pin:after{position:absolute;top:100%;left:var(--stem,50%);content:"";width:2px;height:14px;transform:translateX(-50%);background:#fff9e8;box-shadow:0 1px 4px #2e140d77}
 .pin:after{width:6px;height:6px;background:#b53625;border-radius:50%;border:1.7px solid #fff9e7;top:calc(100% + 10px)}
 .pin.active,.pin:hover,.pin:focus-visible{background:var(--seal);color:#fffaef;border-color:var(--gilt);z-index:2}
 .fly{position:absolute;left:var(--mx);bottom:calc(var(--foot) + 80px);border-radius:19px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;width:min(344px,calc(100% - var(--mx)*2));animation:rise .25s ease both;max-height:calc(100% - var(--my) - var(--foot) - 152px)}
@@ -147,13 +147,32 @@ h2,h3{font:750 24px/1.36 var(--serif);letter-spacing:2px}
 .night #mist{background:radial-gradient(ellipse 320px 122px at 76px 22px,#112c37ed,transparent 89%),radial-gradient(ellipse 320px 120px at 76px 98%,#112c37ed,transparent 89%)}
 @media(max-width:780px){#mist,#mist.night{background-size:100% 62%;background-repeat:no-repeat}}
 @media(max-width:700px) and (min-height:571px){#mist.shown{background:radial-gradient(ellipse 202px 119px at 57px 0,#fffaedf7,#fff6e5cb 42%,transparent 91%)}.night #mist.shown{background:radial-gradient(ellipse 202px 119px at 57px 0,#112c37ed,transparent 93%)}}
+
+#eras{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--my) + 4px);display:flex;padding:4px;gap:2px;border-radius:24px}
+#eras button{padding:0 19px;border-radius:22px;font-size:14px;font-weight:600;letter-spacing:1.3px;height:35px}
+#eras button:hover{background:#ede8d9}
+#eras button[aria-pressed=true]{color:#ffe2a8;background:var(--jade)}
+@media(min-width:981px) and (max-width:1070px){#eras{left:45%}}
+@media(max-width:780px),(max-height:570px){#eras{top:calc(var(--my) + 1px);padding:3px}#eras button{height:32px;padding:0 15px;font-size:13px}}
+@media(max-width:700px) and (min-height:571px),(max-width:540px) and (max-height:570px){#eras{top:calc(var(--my) + 50px)}}
+.pin.side{box-shadow:0 2px 6px #3f351c20}
+.pin.side:not(.major):not(:hover):not(:focus-visible){background:#fffcefef;border-color:#dfd4b9;font:700 14px/1 var(--serif);letter-spacing:1.75px}
+.pin.side:before,.pin.side:after{pointer-events:none}
+.pin.side:before{left:var(--origin);top:50%;height:1px;width:var(--line);background:#755838ba;box-shadow:0 0 0 .75px #fff9dbad;transform-origin:0 50%;transform:rotate(var(--angle))}
+.pin.side:after{left:var(--dot-x);top:var(--dot-y);width:6px;height:6px;transform:translate(-50%,-50%);border:1.5px solid #fffce9}
+.pin.side:hover:before,.pin.side:focus-visible:before{height:2px;background:var(--seal)}
+.pin.side:hover:after,.pin.side:focus-visible:after{box-shadow:0 0 0 5px #fae5afba}
+#streets{position:absolute;inset:0;font:700 12px/1.15 var(--serif);pointer-events:none}
+#streets span{position:absolute;text-align:center;transform:translate(-50%,-50%);white-space:nowrap;color:#533b24;text-shadow:0 0 2px #fff6d9,0 0 4px #fff7dd,1px 1px 3px #fffaee,-1px -1px 3px #fffaee}
+#streets .vertical{writing-mode:vertical-rl;letter-spacing:3px}
+@media(max-height:570px){#streets{display:none}.pin.side:not(.major):not(:hover):not(:focus-visible){font-size:12px}}
 </style>
 </head>
 <body>
 <canvas id="wash" aria-hidden="true"></canvas>
 <main id="stage" aria-label="红楼梦三维导览">
 <canvas id="scene" tabindex="0" aria-label="荣国府、宁国府与大观园地图，可用方向键移动，按加减号缩放，按斜线搜索。"></canvas>
-<div id="pins"></div><div id="mist"></div>
+<div id="streets" aria-hidden="true" hidden></div><div id="pins"></div><div id="mist"></div>
 </main>
 <header>
 <button id="home" aria-label="红楼漫游，回到全景">
@@ -174,6 +193,10 @@ h2,h3{font:750 24px/1.36 var(--serif);letter-spacing:2px}
 <button id="info" class="round" aria-label="使用与图源说明" title="使用与图源说明"><i data-i="info"></i></button>
 </div></div>
 </header>
+<div class="paper" id="eras" role="group" aria-label="大观园建造时期">
+<button id="before" aria-pressed="false">建园前</button>
+<button id="after" aria-pressed="true">建园后</button>
+</div>
 <div id="scope" hidden><button class="paper" id="up"><i data-i="left"></i><span></span><i data-i="x"></i></button></div>
 <aside id="controls" aria-label="地图操作">
 <button id="north" aria-label="恢复正北方向" title="恢复正北方向" class="paper">
@@ -206,18 +229,18 @@ h2,h3{font:750 24px/1.36 var(--serif);letter-spacing:2px}
 <article id="detail" class="paper fly" aria-live="polite" hidden></article>
 <dialog id="about" class="paper">
  <div class="line"><h2>关于红楼漫游</h2><button class="round" id="closeAbout" aria-label="关闭说明"><i data-i="x"></i></button></div>
- <p>这是一幅可以转动的《红楼梦》文学地图。点三块深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
+ <p>这是一幅可以转动的《红楼梦》文学地图。点深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
  <h3>怎样游览</h3>
  <p>拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。手机上单指旋转，双指平移或缩放。俯视时单指也能平移。按 / 搜索，Esc 返回，导览中按左右方向键切换站点。</p>
  <h3>布局依据</h3>
- <p>两府沿宁荣街展开，园子向西偏，东边留出会芳园。总图取黄云皓的院落分路和水系，参照王朝阳图中的夹道与前后院，再对照曾保泉图的居所关系。为方便从屏幕上读图，压缩了纵深，放宽了桥和道路。</p>
+ <p>选「俯视」可看正北向等比例平面。以宁荣街一侧两府外墙的总面宽为 1，至后街的进深在建园前约为 1.42，建园后约为 1.76。建园前，私巷从宁荣街直通后街。建园后，两府向北拓展，大观园跨过私巷，怡红院往东南伸出。名录和导览收录两个时期的地点，进入大观园时自动切换到建园后。</p>
  <ul>
  <li><a href="https://ny.zdline.cn/h5/article/detail.do?artId=75616" target="_blank" rel="noopener noreferrer">黄云皓｜梦舆图 · 手绘出的贾府地理志 ↗</a></li>
  <li><a href="https://www.sohu.com/a/741823724_121730754" target="_blank" rel="noopener noreferrer">王朝阳｜宁荣府大观园图 ↗</a></li>
  <li><a href="https://epaper.neamco.com/gmrb/html/2021-09/15/nw.D110000gmrb_20210915_1-16.htm" target="_blank" rel="noopener noreferrer">《光明日报》对曾保泉图的解读 ↗</a></li>
  </ul>
  <h3>怎样读这张图</h3>
- <p>各家复原图有出入。这里采用潇湘馆在西、怡红院在东的画法。会芳园、梨香院等地点跨越不同回目，图中并置以便查找。院墙、尺寸、屋色和植物为艺术示意，导览按情节选站，省略了部分过道和折返。</p>
+ <p>以黄云皓两期总平面图和大观园详图为主要依据，参照王朝阳图的夹道和前后院、曾保泉图的居所关系。比例取自图面，无法据此推算实际米数。两期仅对照主要格局，部分配房、门廊、花木及建筑高度为示意。导览按情节选站，省略了部分过道和折返。</p>
  <p>讲解以《红楼梦》前八十回为线索，各地点附原文入口。回目、匾额和用字可能因版本而异。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -236,8 +259,15 @@ const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 const sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
 const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k];
 function surface(w,h=w){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')}
-const ground=surface(3600,2520),signs=surface(1024,1024);
-ground.setTransform(12,0,0,12,1800,1260);
+const texWidth=2240,texHeight=3840,texScale=8,shadowSpan=560;
+const ground=surface(1),signs=surface(1);
+function resetMesh(){
+ seed=1923;frame=identity;count=nSign=0;occluders.length=0;
+ ground.canvas.width=texWidth;ground.canvas.height=texHeight;
+ ground.setTransform(texScale,0,0,texScale,texWidth/2,texHeight/2);
+ signs.canvas.width=signs.canvas.height=1024;
+ data=new Float32Array(STRIDE*900000);bits=new Uint32Array(data.buffer)
+}
 let nSign=0;
 function plaque(name){
  const id=nSign++,u=id%4*256,v=floor(id/4)*64,s=signs;
@@ -267,7 +297,7 @@ function frameObject(builder,offset=0){
   occluders.push({start,end:count,at,offset})
  }
 }
-let count=0, data=new Float32Array(STRIDE*300000),bits=new Uint32Array(data.buffer);
+let count=0,data,bits;
 function write(p,cc,nn,uv){
  const [a,b,c,s,h]=frame;
  let j=count++*STRIDE;
@@ -309,7 +339,7 @@ function shadow(x,z,w,d,strength=.3){
 }
 function cameraBasis({a,e,x,z,y,span,dx,dy},w,h){
  const r=[cos(a),0,-sin(a)],u=[-sin(a)*sin(e),cos(e),-cos(a)*sin(e)],n=[sin(a)*cos(e),sin(e),cos(a)*cos(e)];
- const scale=h/span,dist=span*3.3;
+ const scale=h/span,dist=span*(3.3+2.8*clamp((span-75)/210,0,1))/max(.0000001,1-clamp((e-1.16)/(.5*PI-1.16),0,1));
  return {r,u,n,target:[x,y,z],scale,dist,dx,dy,w,h}
 }
 function project(v,p){
@@ -330,11 +360,11 @@ out vec3 P,N,C,S;
 out vec2 uv;
 flat out int M;
 void main(){
- vec3 shadows=vec3(dot(xyz,R)/191.,dot(xyz,U)/191.,-dot(xyz,sun)/210.);
+ vec3 shadows=vec3(dot(xyz,R)/${shadowSpan/2}.,dot(xyz,U)/${shadowSpan/2}.,-dot(xyz,sun)/210.);
  if(baking){gl_Position=vec4(shadows,1.);return;}
  vec3 q=xyz-center;
  float z=dot(n,q),w=1.-z/distanceToEye;
- gl_Position=vec4(vec2(dot(r,q),dot(u,q))*screen.xy+screen.zw*w,-z/350.,w);
+ gl_Position=vec4(vec2(dot(r,q),dot(u,q))*screen.xy+screen.zw*w,-z/620.,w);
  S=shadows*.5+.5; P=xyz; N=normal; C=paint.rgb; M=int(paint.w*255.+.5); uv=st;
 }`;
 const fragmentSource=`#version 300 es
@@ -358,14 +388,16 @@ void main(){
  vec3 a=normalize(N);
  if(dot(a,n)<0.)a=-a;
  float lambert=max(dot(a,sun),0.);
- vec3 t=S;t.z-=.00016+texel*(1.-lambert)*1.02;
+ // Bias covers the filter footprint on the wider shadow map, including at a grazing angle.
+ float slope=min(1.7,sqrt(max(0.,1.-lambert*lambert))/max(lambert,.001));
+ vec3 t=S;t.z-=.00008+texel*(.1+2.18*slope);
  vec2 b=texel*vec2(.76,.35);
  float shade=.25*(texture(shadows,t+vec3(b,0.))+texture(shadows,t-vec3(b,0.))+texture(shadows,t+vec3(-b.y,b.x,0.))+texture(shadows,t+vec3(b.y,-b.x,0.)));
  float light=lambert*shade;
  vec3 color=C,glow=vec3(0.);
  float grain=hash(gl_FragCoord.xy)-.5;
  if(M==1){
-  color=texture(earth,P.xz/vec2(300.,210.)+.5).rgb;
+  color=texture(earth,P.xz/vec2(${texWidth/texScale}.,${texHeight/texScale}.)+.5).rgb;
  }else if(M==2){
   float t=uv.x*19.;
   float stripe=lines(t,.14),thin=lines(t+.24,.055);
@@ -400,11 +432,11 @@ void main(){
  result=vec4(finalColor+grain*.019,1.);
 }`;
 function createRenderer(canvas,gl){
- const program=gl.createProgram();
+ const program=gl.createProgram(),textures=[];
  for(const [source,type] of [[vertexSource,gl.VERTEX_SHADER],[fragmentSource,gl.FRAGMENT_SHADER]]){
   const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);
   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
-  gl.attachShader(program,sh)
+  gl.attachShader(program,sh);gl.deleteShader(sh)
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
@@ -414,7 +446,7 @@ function createRenderer(canvas,gl){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,i!==0,24,offset)
  }
  function tex(i,name){
-  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+  const t=gl.createTexture();textures.push(t);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
   for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
   gl.uniform1i(U[name],i);return t
@@ -434,7 +466,7 @@ function createRenderer(canvas,gl){
  gl.bindTexture(gl.TEXTURE_2D,null);gl.uniform1i(U.baking,1);gl.viewport(0,0,size,size);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,count);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(U.baking,0);
- return (v,night)=>{
+ const paint=(v,night)=>{
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   for(let i of ['r','u','n'])gl.uniform3fv(U[i],v[i]);
@@ -442,7 +474,12 @@ function createRenderer(canvas,gl){
   gl.uniform4f(U.screen,2*v.scale/v.w,2*v.scale/v.h,2*v.dx/v.w,-2*v.dy/v.h);
   gl.uniform1f(U.night,night);
   visibleBatches(v,(start,end)=>gl.drawArrays(gl.TRIANGLES,start,end-start))
- }
+ };
+ paint.dispose=()=>{
+  gl.deleteFramebuffer(fb);textures.forEach(t=>gl.deleteTexture(t));
+  gl.deleteBuffer(buffer);gl.deleteProgram(program)
+ };
+ return paint
 }
 function visibleBatches(v,drawBatch){
   let start=0;
@@ -459,8 +496,8 @@ function visibleBatches(v,drawBatch){
 }
 // A cached top view uses the same faces & map projection even if graphics acceleration is unavailable.
 function planRenderer(canvas){
- const m=surface(3000,2100),g=canvas.getContext('2d'),tri=[];
- m.setTransform(10,0,0,10,1500,1050);m.drawImage(ground.canvas,-150,-105,300,210);
+ const m=surface(texWidth,texHeight),g=canvas.getContext('2d'),tri=[];
+ m.setTransform(texScale,0,0,texScale,texWidth/2,texHeight/2);m.drawImage(ground.canvas,-140,-240,280,480);
  for(let j=0;j<count*6;j+=18){
   if(data[j+1]+data[j+7]+data[j+13]>.1&&abs((bits[j+4]<<16)>>24)>5)tri.push(j)
  }
@@ -474,7 +511,7 @@ function planRenderer(canvas){
  return (v,night)=>{
   const p=canvas.width/v.w;g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);
   g.translate(p*(v.w/2+v.dx),p*(v.h/2+v.dy));g.scale(v.scale*p,v.scale*p);
-  g.translate(-v.target[0],-v.target[2]);g.drawImage(m.canvas,-150,-105,300,210);
+  g.translate(-v.target[0],-v.target[2]);g.drawImage(m.canvas,-140,-240,280,480);
   canvas.style.filter=night?'brightness(55%) saturate(70%) hue-rotate(15deg)':''
  }
 }
@@ -483,8 +520,8 @@ function planRenderer(canvas){
 // No downloads or remote rendering for browsers with hardware acceleration disabled.
 function softwareRenderer(canvas){
  const f=data,bits32=bits,g=canvas.getContext('2d'),sheet=surface(1);
- const earth=ground.getImageData(0,0,3600,2520).data,labels=signs.getImageData(0,0,1024,1024).data;
- const sunSize=2048,ss=sunSize/382,shadows=new Float32Array(sunSize*sunSize);
+ const earth=ground.getImageData(0,0,texWidth,texHeight).data,labels=signs.getImageData(0,0,1024,1024).data;
+ const sunSize=2048,ss=sunSize/shadowSpan,shadows=new Float32Array(sunSize*sunSize);
  const ceil=Math.ceil;
  function raster(v,w,h,depth,ids,lightPass){
   const {target:[tx,ty,tz],r:[rx,ry,rz],u:[ux,uy,uz],n:[nx,ny,nz]}=v;
@@ -570,7 +607,7 @@ function softwareRenderer(canvas){
   const {target:[tx,ty,tz],r:[rx,ry,rz],u:[ux,uy,uz],n:[nx,ny,nz]}=v;
   const k=w/v.w,s=v.scale*k,ox=w*.5+k*v.dx-.5,oy=h*.5+k*v.dy-.5,inv=1/v.dist;
   const glow=night?1:0;
-  let j=-1,M=0,R=0,G=0,B=0,lambert=0,ambient=0,noise=0,gidx=0;
+  let j=-1,M=0,R=0,G=0,B=0,lambert=0,bias=0,ambient=0,noise=0,gidx=0;
   for(let row=0,index=0;row<h;row++){
    const a=(oy-row)/s;
    for(let x=0;x<w;x++,index++){
@@ -584,19 +621,20 @@ function softwareRenderer(canvas){
      const A=(nn<<24)>>24,T=(nn<<16)>>24,C=(nn<<8)>>24;
      const flip=(A*nx+T*ny+C*nz<0?-1:1)/127;
      lambert=max(0,(A*sx+T*sy+C*sz)*flip);ambient=.035*T*flip;
+     bias=.05+1.52/ss*min(1.7,sqrt(max(0,1-lambert*lambert))/max(lambert,.001));
      gidx=j/18*8
     }
     let light=0;
     if(lambert>0){
      const px=(sunSize*.5+(X*ax+Y*ay+Z*az)*ss)|0,py=(sunSize*.5-(X*bx+Y*by+Z*bz)*ss)|0;
-     const t=px+py*sunSize,z=sx*X+sy*Y+sz*Z+.103+.33*(1-lambert);
+     const t=px+py*sunSize,z=sx*X+sy*Y+sz*Z+bias;
      if(fast)light=z>=shadows[t]?lambert:0;
      else light=.25*lambert*((z>=shadows[t-1])+(z>=shadows[t+1])+(z>=shadows[t-sunSize])+(z>=shadows[t+sunSize]))
     }
     let r=R,g=G,bv=B,lr=0,lg=0,lb=0,scale=1;
     noise=((Math.imul(index,1693745439)>>>24)/255)-.5;
     if(M===1){
-     const t=4*(((Z*12+1260)|0)*3600+((X*12+1800)|0));
+     const t=4*(((Z*texScale+texHeight/2)|0)*texWidth+((X*texScale+texWidth/2)|0));
      r=earth[t];g=earth[t+1];bv=earth[t+2];lr=5;lg=9;lb=12
     }else if(M===2||M===3||M>=10){
      const xx=X-f[j],yy=Y-f[j+1],zz=Z-f[j+2],t=gidx;
@@ -865,6 +903,66 @@ function gallery(x1,z1,x2,z2,color=teal){
  })
 }
 
+// The north-up survey grid uses the same scale on both axes. Coordinates are
+// diagram units, not metres. The street edge is the datum in both reconstructions.
+const survey={
+ west:89, westLane:579, eastLane:609, east:1100, street:1480,
+ axes:[335,855], back:[44,-302], scale:.25
+};
+const X=x=>(x-594.5)*survey.scale;
+let middle=762, rear=44, halfDepth=179.5;
+const Z=z=>(z-middle)*survey.scale;
+// On the separate garden plan, (210,291)..(940,1021) is the square enclosure.
+// It registers to (181,-190)..(751,380) in the common grid.
+const GX=x=>181+(x-210)*570/730,GZ=y=>-190+(y-291)*570/730;
+const anchors={
+ rong:[335,1462],west:[231,1480],flower:[175,869],matriarch:[175,579],
+ feng:[336,424],hall:[335,970],rongxi:[335,743],wang:[464,580],she:[493,985],
+ pear:[543,91,543,-255],
+ ning:[855,1462],shrine:[704,888],ninghall:[855,1108],main:[855,728],
+ you:[1015,721],keqing:[1024,974],office:[1034,823],tian:[857,242],
+ deng:[857,426],xi:[735,83,737,-260]
+};
+const gardenAnchors={
+ gate:[575,1020],rock:[568,958],qin:[575,855],xiao:[399,951],yi:[830,1034],
+ bao:[405,354],dao:[309,554],qiu:[423,805],zi:[263,824],liao:[382,523],
+ ou:[383,682],di:[285,943],cui:[840,818],jia:[575,448],tu:[575,348],
+ ao:[778,526],tower:[575,656],palace:[575,532]
+};
+function positionSites(before){
+ rear=survey.back[before?0:1];
+ middle=(survey.street+rear)/2;
+ halfDepth=Z(survey.street);
+ for(const p of places){
+  const a=anchors[p.id],g=gardenAnchors[p.id];
+  const [x,z]=g?[GX(g[0]),GZ(g[1])]:(!before&&a.length>2?a.slice(2):a);
+  p.x=X(x);p.z=Z(z);
+  p.present=!before||p.zone!==2;
+ }
+}
+// The model and its selectable marker use one anchor, including relocated buildings.
+function landmark(id,w,d,options={}){
+ const p=byId[id];
+ building(p.x,p.z,w,d,{name:p.name,...options})
+}
+function lineX(a,b,z,c=ivory,h=2.75){fence(X(a),Z(z),X(b),Z(z),c,h)}
+function lineZ(x,a,b,c=ivory,h=2.75){fence(X(x),Z(a),X(x),Z(b),c,h)}
+function lot(l,t,r,b,c){paving(X((l+r)*.5),Z((t+b)*.5),(r-l)*.25,(b-t)*.25,c)}
+function walk(x1,y1,x2,y2,c=gray){gallery(X(x1),Z(y1),X(x2),Z(y2),c)}
+function plant(x,z,h=7,k='leaf'){tree(X(x),Z(z),h,k)}
+function outbuilding(x,z,w,d=16,a=0,c=gray){wing(X(x),Z(z),w*.25,d*.25,a,c)}
+function lodge(x,z,w,d,opt={}){building(X(x),Z(z),w*.25,d*.25,opt)}
+function courtyard(l,t,r,b,g=(l+r)/2,opening=19){
+ lineX(l,r,t);lineZ(l,t,b);lineZ(r,t,b);
+ lineX(l,g-opening/2,b);lineX(g+opening/2,r,b)
+}
+function pathInGrid(str,x0=0,z0=0,s=1){
+ const p=new Path2D();
+ p.addPath(new Path2D(str),new DOMMatrix([s*.25,0,0,s*.25,X(x0),Z(z0)]));
+ return p
+}
+function gardenPath(str){return pathInGrid(str,GX(0),GZ(0),570/730)}
+
 // The garden and the mansions share a continuous stone plinth.
 const leaves=[0x537f58,0x638d60,0x81994e,0x597d4c,0x718e54,0x8f9e52],flowers=[0xf28e83,0xfba39a,0xffbab1,0xf7b4ab,0xf8d0b3,0xed8377];
 function lump(x,y,z,rx,ry,rz,c,n=6,mat=5,rough=.17){
@@ -951,19 +1049,19 @@ function paving(x,z,w,d,c='#d6c7ac'){
  s.restore()
 }
 function trail(path,w=3.3){
- const s=ground,p=new Path2D(path);
+ const s=ground,p=typeof path==='string'?new Path2D(path):path;
  line(s,p,'#817555',w+.76);line(s,p,'#f3dfb5',w+.53);line(s,p,'#cbbd9e',w);
  s.setLineDash([.18,1.5]);line(s,p,'#e0cfaa',w-.22);s.setLineDash([])
 }
 function pond(d){
- const s=ground,p=new Path2D(d);
+ const s=ground,p=typeof d==='string'?new Path2D(d):d;
  line(s,p,'#90a56a',4.8);line(s,p,'#dfd7b4',2.35);line(s,p,'#857f68',.92);
- const g=s.createLinearGradient(12,-62,28,-11);
+ const g=s.createLinearGradient(-40,-halfDepth,34,40);
  g.addColorStop(0,'#398d8a');g.addColorStop(.56,'#67b7af');g.addColorStop(1,'#408c88');s.fillStyle=g;s.fill(p);
  s.save();s.clip(p);
  line(s,p,'#75d1ba',3.4);line(s,p,'#477970',1.38);
- for(let i=0;i<2800;i++){
-  const x=random(-143,80),z=random(-102,40);
+ for(let i=0;i<5200;i++){
+  const x=random(-108,71),z=random(-halfDepth,halfDepth*.89);
   s.fillStyle=pick(['#fffad03b','#fffee47c','#20575a30']);s.fillRect(x,z,random(.22,2.3),random(.04,.17))
  }
  s.restore()
@@ -993,43 +1091,19 @@ function bridge(x,z,len,w=4.6,ang=0,high=2.74){
  })
 }
 function landscape(){
- const s=ground;
- s.fillStyle='#afbd7e';s.fillRect(-150,-105,300,210);
- for(let i=0;i<1250;i++){
-  let x=rand()*300-150,z=rand()*210-105;
+ const s=ground,a=136,b=halfDepth+12,q=3.6;
+ s.fillStyle='#b1be81';s.fillRect(-140,-240,280,480);
+ for(let i=0;i<1800;i++){
+  let x=random(-a,a),z=random(-b,b);
   const r=random(2.5,15),g=s.createRadialGradient(x,z,0,x,z,r);
-  g.addColorStop(0,pick(['#62945491','#edce7885','#467f507c','#c6bd834a']));g.addColorStop(1,'#bac17700');
+  g.addColorStop(0,pick(['#649355b1','#eed49494','#40795497','#c6bd834a']));g.addColorStop(1,'#bac17700');
   s.fillStyle=g;s.fillRect(x-r,z-r,2*r,2*r)
  }
- for(let i=0;i<47000;i++){
-  s.fillStyle=pick(['#f4eaa66d','#254f4022','#84a46187']);s.fillRect(rand()*300-150,rand()*210-105,random(.18,.8),random(.05,.4))
+ for(let i=0;i<52000;i++){
+  s.fillStyle=pick(['#f4eaa66d','#254f4022','#84a46187']);s.fillRect(random(-a,a),random(-b,b),random(.18,.8),random(.05,.4))
  }
- paving(0,94,300,10,'#dec59b');
- paving(-72,49,134,77);
- paving(73,59,133,55);
- paving(118,11,44,45);
- paving(0,56,10,75,'#c8b092');
- paving(-77,50,40,74,'#d9bfa1');paving(73,59,39,56,'#d9bfa1');
- for(let x of [-77,73]){
-  paving(x,x<0?57:63,8.3,x<0?79:66,'#ecdcc5');
-  for(let a of both)paving(x+a*4.32,x<0?57:63,.4,x<0?79:66,'#a99276')
- }
- paving(-108,69,5.2,55,'#ede0c1');
- paving(-43,-64,48,39,'#e5d2af');paving(-43,-60,11,39,'#f3e8cf');
- trail('M-43 12 L-43 6 Q-63 2 -57 -8 L-43 -12 L-43 -45',4.2);
- trail('M-54 -10 C-68 -14 -59 3 -80 3 C-100 4 -84 -13 -100 -15 L-113 -18 Q-131 -25 -122 -37 L-117 -47 L-112 -70 Q-79 -65 -73 -83 Q-54 -86 -25 -83 L-10 -80');
- trail('M-120 -42 Q-100 -43 -94 -31 C-86 -19 -81 -31 -69 -29 L-33 -30 Q-5 -28 5 -41 Q11 -54 24 -52 Q39 -55 35 -71');
- trail('M-120 -46 L-100 -53 L-91 -67 L-79 -67 L-68 -65');
- trail('M-51 -10 Q-32 -1 -8 -5 C4 -10 2 15 22 15 L39 15 Q47 3 42 -20 Q42 -33 18 -21 L5 -21 Q-6 -12 -12 -6');
- trail('M-25 -80 C-2 -83 -11 -65 -10 -48 L-9 -33 Q-4 -24 6 -24 L30 -24');
- trail('M17 81 L22 46 Q24 23 50 21 Q64 19 78 11 L82 -26 Q88 -42 79 -63 L72 -88');
- trail('M76 -31 L112 -25 Q121 -22 120 9 L117 37');
- trail('M79 -56 Q88 -72 105 -73 Q124 -72 128 -52 L124 -28');
- pond('M35 -103 L44 -103 Q37 -87 18 -80 C15 -70 18 -56 11 -50 Q6 -42 7 -37 C-1 -29 -24 -32 -35 -34 C-52 -31 -67 -38 -74 -33 C-83 -29 -91 -38 -96 -48 C-103 -55 -92 -65 -84 -70 Q-66 -83 -65 -68 C-78 -58 -67 -47 -60 -44 C-42 -42 -26 -41 -10 -43 C-3 -47 -13 -62 2 -69 Q6 -83 35 -103Z');
- pond('M-123 -90 C-142 -65 -138 -51 -127 -43 C-115 -36 -104 -34 -101 -29 C-97 -21 -84 -23 -79 -23 C-65 -25 -40 -31 -27 -26 Q-17 -22 0 -20 C21 -17 25 -14 49 -16 L55 -11 C36 -4 18 -4 -2 -12 Q-20 -15 -31 -13 C-51 -11 -60 -20 -71 -16 Q-94 -19 -98 -8 Q-100 5 -122 3 Q-134 2 -137 -13 Q-137 -28 -126 -34 Q-149 -58 -128 -89Z');
- pond('M54 -103 L63 -103 C44 -66 66 -55 61 -35 Q51 -23 62 -11 C65 6 42 20 29 24 Q14 30 13 41 Q6 36 10 27 C15 16 34 24 47 7 C53 -3 42 -15 51 -34 C57 -54 39 -71 54 -103Z');
- for(const p of [[-25,-20],[-58,-39],[-86,-58],[-122,-10],[2,-54],[58,-8],[-32,-36],[13,-12]])lotus(...p);
- const a=148,b=103,q=6;
+ lot(50,1480,1138,1528,'#dfcaa4');lot(50,rear-46,1138,rear,'#d1bd9e');
+ for(const y of [1484,1522,rear-41,rear-6])lot(51,y,1137,y+1.2,'#b9a180');
  const outline=pad=>[[-a+q,-b-pad],[a-q,-b-pad],[a+pad,-b+q],[a+pad,b-q],[a-q,b+pad],[-a+q,b+pad],[-a-pad,b-q],[-a-pad,-b+q]];
  const pts=outline(0);
  for(let i=0;i<8;i++){
@@ -1040,25 +1114,295 @@ function landscape(){
    poly(f(i,t,p),f(i+1,t,p),f(i+1,y,d),f(i,y,d),c);t=y;p=d
   }
  }
- bridge(-43,-20,22,5.4,0,2.62);bridge(-43,-38,11,6.8,0,1.48);
- bridge(-92,-19.5,11,3.3,.44,1.75);bridge(17,-12,14,3.6,.15,2.1);bridge(54,-29,18,4,PI/2,1.8);
- bridge(-73,-63,15,3.4,PI/2,2.1);bridge(-8,-39,14,3.1,.36,1.77);
- building(-43,-20,5.84,5.84,{y:2.85,base:.41,open:true,rich:true,height:4.3,roofH:3.8,tile:teal,name:'沁芳亭',noStairs:true});
- for(let [x,z] of [[-24,-25],[-35,-13],[-64,-44],[-12,-33],[-127,-6],[-111,-10],[13,-9],[42,-10],[56,-53],[47,9],[-91,-44]]){
-  for(let i=0;i<7;i++)rock(x+random(-3,3),z+random(-1.1,1.1),random(.63,1.7))
- }
 }
 
-// Scaled for viewing. The two perpendicular lanes and the central processional axes stay legible.
-function gardenCourt(x,z,name,tile,w=14,a=0){
- local(x,z,a,()=>{
-  const r=w/2+5.5;
-  wall(0,-6.1,r*2);wall(-r,2.3,16.8,PI/2);wall(r,2.3,16.8,PI/2);
-  for(let t of both)wall(t*(r/2+1.06),10.7,r-2.05);
-  moon(0,10.7);building(0,0,w,6.65,{name,tile,height:4.8});
-  gallery(-r+1.83,-1,-r+1.83,9,gray);
-  shrub(-4,7.6);rock(-5.6,8,1.1,1.63);shrub(5.96,7.44)
+// South facade and courts. Geometry uses the same north-up plan grid as the markers.
+function streetGate(id,n){
+ const x=byId[id].x;
+ landmark(id,10.3,5.2,{gate:true,rich:true,tile:blue,name:n,height:4.24,base:.95,roofH:3.08});
+ // Paired stone lions flank each main gate.
+ for(let t of both)local(x+t*7.22,Z(1487),0,()=>{
+  box(0,.28,0,2.42,.54,2.25,stone);box(0,.91,0,1.9,.79,1.74,pearl,6);box(0,1.46,0,2.19,.3,2.08,ivory);
+  lump(0,2.17,-.23,.91,.91,1.02,stone,7,0,.08);lump(0,3.29,.15,.91,.91,.9,pearl,7,0,.08);
+  for(let s of both){
+   rod([s*.48,1.66,.5],[s*.35,2.8,.38],.27,pearl,.37);
+   lump(s*.68,3.94,.14,.32,.34,.29,stone,5,0);lump(s*.38,3.43,.94,.11,.08,.09,gray,4,0)
+  }
+  lump(0,3.04,.91,.56,.32,.32,ivory,6,0);lump(0,3.22,1.13,.24,.18,.19,stone,5,0)
  })
+}
+const slate=0x505f65,ash=0x687269;
+function portal(x,z,w=24,c=gray,opt={}){
+ lodge(x,z,w,12,{gate:true,tile:c,height:3.1,base:.48,roofH:1.95,...opt})
+}
+function frontages(){
+ // Ningrong Street, the staggered gate recesses and the private alley.
+ lot(579,state.early?rear:514,609,1480,'#d5be99');
+ if(!state.early)lot(579,rear,609,-190,'#d5be99');
+ for(const x of [89,1100])lineZ(x,rear,1480,brick,3.65);
+ for(const x of [579,609]){
+  lineZ(x,state.early?rear:514,1480,brick,3.65);
+  if(!state.early)lineZ(x,rear,-190,brick,3.65)
+ }
+ for(const [l,r] of [[89,315],[354,579],[609,835],[874,1100]])lineX(l,r,rear,brick,3.45);
+ portal(335,rear,39,blue);portal(855,rear,39,blue);
+ for(const [l,r] of [[89,222],[240,292],[378,430],[448,539],[562,579],[609,626],[651,712],[731,812],[898,946],[966,1100]])
+  lineX(l,r,1480,brick,3.95);
+ for(const x of survey.axes){
+  for(let k of both)fence(X(x+k*43),Z(1480),X(x+k*22),Z(1462),brick,3.95);
+  lot(x-38,1460,x+38,1499,'#eadab9')
+ }
+ for(const x of [231,439,550,639,722,956])portal(x,1480,x===639||x===550?23:18,slate);
+ streetGate('rong','敕造荣国府');streetGate('ning','敕造宁国府');
+ for(const x of [205,254,278,392,417,464,518,660,748,783,924,998,1078])plant(x,1505,7.1,x%2?'old':'leaf');
+ for(const x of [579,609])for(let i=0;i<7;i++)shrub(X(x+(x===579?4:-4)),Z(586+i*133),.93);
+ for(const x of [69,1119]){
+  for(let y=rear+27;y<1470;y+=random(23,41)){
+   plant(x+random(-3,3),y,random(4.5,8.5),pick(['pine','old','leaf','pink','leaf']));
+   if(rand()>.48)shrub(X(x+3),Z(y+13),1.7)
+  }
+ }
+}
+// A long expanse of paving separates the street gates from the first ceremonial gates.
+// Narrow stone paths mark the axes. Planting stays along the flanks.
+function forecourt(x,z,l,r){
+ const t=z-12;
+ lot(l,t,r,1462,'#d4bd98');
+ lot(l+18,z+21,r-18,1457,'#dcccaf');
+ lot(x-12,z-13,x+12,1465,'#f3e5c6');
+ for(const k of both){
+  lot(x+12*k-1.32,z-11,x+12*k+1.32,1463,'#aa987d');
+  const mid=k<0?l+17:r-17;
+  for(let y=z+39;y<1436;y+=57){
+   lot(mid-10,y-12,mid+10,y+12,'#9caa64');
+   plant(mid,y,random(6.2,8.8),y%2?'old':'pine');shrub(X(mid+7),Z(y+6),1.13)
+  }
+  plant(x+k*44,z+32,8.4,'old');plant(x+k*44,1423,6.8,'leaf');
+  for(const y of [z+20,1447]){
+   const a=X(x+k*20);
+   box(a,.32,Z(y),1.2,.64,1.2,stone);box(a,1.5,Z(y),.25,2.7,.25,walnut);lamp(a,3.25,Z(y))
+  }
+ }
+}
+function sideYard(l,t,r,b,tile,mainRoom=true){
+ const m=(l+r)/2,y=t+24;
+ lot(l,t,r,b,'#d2c3aa');courtyard(l,t,r,b);
+ if(mainRoom)outbuilding(m,y,(r-l)*.59,20,0,tile);
+ for(const k of both){
+  const x=k<0?l+11:r-11;
+  outbuilding(x,(t+b)*.5+9,(b-t)*.47,14,PI/2,slate);
+  plant(m+k*(r-l)*.19,t+(b-t)*(k<0?.42:.68),random(5.4,7.2),k<0?'pink':'leaf')
+ }
+ outbuilding(m,b-18,(r-l)*.42,13,0,tile)
+}
+function serviceRow(l,t,r,b,n){
+ // Narrow service courts line the side walls. Use a light roof for secondary structures.
+ const d=(b-t)/n,mid=(l+r)/2;
+ lot(l,t,r,b,'#c8b89e');lineZ(l,t,b);lineZ(r,t,b);
+ for(let i=0;i<n;i++){
+  const y=t+i*d;
+  lineX(l,r,y);
+  outbuilding(mid,y+11,r-l-14,13,0,i%2?ash:slate);
+  for(const k of both)outbuilding(mid+k*((r-l)/2-8),y+d*.58,d*.58,10,PI/2,i%2?gray:ash);
+  if(i%2)shrub(X(mid),Z(y+d*.74));
+  else plant(mid+5,y+d*.66,5.6,'leaf')
+ }
+ lineX(l,mid-7,b);lineX(mid+7,r,b)
+}
+function servantsAndRear(){
+ const t=rear+2,b=rear+92;
+ for(const [left,right] of [[89,315],[874,1100]]){
+  for(let i=0;i<3;i++){
+   const l=left+i*(right-left)/3;
+   serviceRow(l,t,l+(right-left)/3,b,1)
+  }
+ }
+ serviceRow(353,t,427,b,1);
+ lot(428,t,577,b,'#d9c6a5');
+ lineZ(505,t,b);lineX(428,527,b);lineX(558,579,b);
+ outbuilding(466,t+18,56,16,0,ash);plant(477,t+49,7.1,'white');plant(452,t+63,7,'white');
+ landmark('pear',11.7,5.36,{tile:blue});
+ plant(564,b-15,6.5,'white');shrub(X(526),Z(b-13));
+ serviceRow(89,rear+111,162,381,state.early?2:4);
+}
+function rongHouse(){
+ // West and east wings of Rong's large outer court.
+ forecourt(335,1186,198,451);
+ lot(200,891,243,1460,'#d8c5a9');lot(425,876,450,1460,'#dbcaab');
+ serviceRow(110,1146,197,1452,3);
+ outbuilding(206,1330,63,13,PI/2,gray);
+ sideYard(110,931,219,1117,slate,false);lodge(165,986,62,24,{name:'外书房',tile:blue});
+ walk(164,1004,164,1034);
+ sideYard(state.early?425:449,931,578,1147,slate,false);
+ landmark('she',16,7.15,{tile:blue});
+ crag(X(550),Z(1080),3.9,4.5);plant(458,1087,6.9,'old');
+ serviceRow(451,1147,578,1299,1);lineZ(451,1299,1460);
+ outbuilding(508,1309,95,13,0,ash);outbuilding(507,1384,126,18,PI/2,ash);
+ for(let y=1345;y<1460;y+=36)plant(548,y,6.5,'leaf');
+ // The main axis has a forecourt, ceremonial gate, great hall, inner gate and Rongxi Hall.
+ lot(244,565,425,1195,'#d8c3a2');lot(266,592,403,1167,'#dfd0b1');
+ lot(324,697,346,1191,'#f1e2c1');
+ lineZ(244,565,1195);lineZ(425,565,1195);
+ for(let k of both){
+  const x=335+k*78;
+  lineX(335+k*22,335+k*81,1187);
+  lineX(335+k*21,335+k*90,879);
+  outbuilding(x,1076,120,16,PI/2);outbuilding(x,917,48,16,PI/2);
+  outbuilding(x,817,71,17,PI/2);
+  walk(335+k*64,975,335+k*80,975);
+  walk(x,600,x,716);walk(x,616,x-k*31,616);
+  for(const y of [757,906,991,1108,1153])plant(335+k*(y===757?66:49),y,6.6,y===906?'white':'pine')
+ }
+ portal(335,1186,39,blue,{height:3.75,name:'仪门',roofH:2.51});
+ portal(335,879,39,teal,{height:3.83,name:'内仪门',roofH:2.63});
+ landmark('hall',20,8.6,{tile:gray,rich:true,name:'荣府大厅'});
+ landmark('rongxi',21.2,8.9,{name:'荣禧堂',rich:true,tile:ochre,height:5.2});
+ lineX(245,424,565);outbuilding(335,575,148,15,0,blue);
+ outbuilding(335,622,66,19,0,slate);
+ for(let k of both)plant(335+k*47,668,8,k<0?'white':'pink');
+ // The lower roofs east of Rongxi Hall frame Lady Wang's side court.
+ lot(426,564,561,870,'#d7c9b0');courtyard(426,564,503,750);
+ landmark('wang',9.7,5.65,{tile:gray});
+ outbuilding(465,670,41,15);walk(435,600,435,713);
+ plant(483,622,6.7,'pink');serviceRow(504,565,560,750,2);
+ sideYard(426,769,560,870,ash);
+ // West route from the side gate to the hanging-flower gate, Jia Mu and Feng.
+ lot(110,503,243,870,'#d6c7aa');courtyard(110,503,243,870,175,26);
+ lot(163,573,187,868,'#eee0c5');
+ landmark('flower',6.6,3.53,{open:true,gate:true,tile:teal,height:3.45,roofH:2.07});
+ lodge(175,775,49,20,{open:true,tile:gray});
+ outbuilding(175,676,57,19,0,slate);
+ landmark('matriarch',16.2,7.24,{name:'荣庆堂',tile:teal,rich:true,height:4.72});
+ for(let k of both){
+  const x=175+53*k;
+  walk(x,575,x,765);walk(x,778,x,857);walk(x,859,175+k*14,859);
+  plant(175+k*34,629,7.7,k<0?'pink':'white');plant(175+k*33,729,7.1,'old');
+  shrub(X(175+k*33),Z(815),2.15)
+ }
+ lineX(110,244,565);outbuilding(175,516,109,16);
+ lot(110,397,273,503,'#d8c9b1');courtyard(110,397,273,503);
+ lodge(175,435,53,24,{name:'大花厅',tile:gray});walk(116,410,269,410);walk(264,411,264,484);
+ plant(136,468,6,'white');plant(237,450,7,'pink');
+ lot(282,380,386,504,'#d2c6af');courtyard(282,380,386,504,336);
+ landmark('feng',11.5,5.72,{tile:blue});
+ outbuilding(294,450,51,14,PI/2);plant(369,461,6.56,'pink');plant(316,479,6.4,'old');
+ lineX(241,394,514);lineZ(386,505,565);lineX(390,559,536);lineZ(560,536,565);
+ outbuilding(432,515,70,14,0,gray);
+ lodge(466,460,39,16,{tile:gray,height:3.35});
+ if(!state.early){
+  serviceRow(504,380,578,515,1);
+  lineZ(492,380,498);lineX(391,491,496);plant(411,441,6.4,'leaf')
+ }
+}
+function ningHouse(){
+ forecourt(855,1248,717,978);
+ lineZ(978,1208,1480);
+ serviceRow(978,1208,1080,1439,2);
+ outbuilding(1031,1451,82,15,0,ash);
+ // Shrine occupies a separate, elongated western precinct.
+ lot(645,858,765,1208,'#cfbe9d');courtyard(645,858,765,1208,705,42);
+ lot(655,873,755,1083,'#e0d5b7');lot(692,873,716,1142,'#f4eddb');
+ lineX(645,672,1084);lineX(738,765,1084);
+ landmark('shrine',15.3,7.61,{name:'贾氏宗祠',rich:true,tile:blue,height:5.26});
+ lodge(704,1069,62,21,{gate:true,tile:blue,height:4.2});
+ for(let k of both){
+  walk(704+k*50,894,704+k*50,1070);
+  for(let y of [945,997,1033,1143])plant(704+k*33,y,8.2,'pine')
+ }
+ lineZ(717,1208,1480);lineZ(765,1095,1206);
+ courtyard(646,759,765,858);
+ lodge(704,781,62,24,{tile:teal,name:'丛绿堂'});
+ plant(666,825,6.6,'old');plant(738,816,7.8,'white');
+ // Ning's route is offset from Rong's first gate. The inner gates are opposite one another.
+ lot(766,650,945,1258,'#d4c5ab');lot(782,665,930,1225,'#dfceb0');
+ lot(845,724,865,1247,'#f1e5c9');
+ lineX(765,945,650);lineZ(766,650,1256);lineZ(945,650,1256);
+ for(const k of both){
+  const x=855+k*78;
+  lineX(855+k*21,855+k*89,1248);lineX(855+k*21,855+k*89,878);
+  lineX(855+k*16,855+k*86,946);
+  walk(x,680,x,863);walk(x,863,855+k*25,863);
+  outbuilding(x,925,41,14,PI/2);
+  outbuilding(x,1078,128,17,PI/2);walk(x,1144,x,1235);
+  walk(855+k*52,992,x,992);
+  for(const y of [789,898,1052,1186])plant(855+k*(y===789?56:50),y,7.4,y===789?'pink':'old');
+  plant(855+k*61,689,7,'pine')
+ }
+ portal(855,1248,39,slate,{name:'仪门',height:3.61});
+ portal(855,945,26,gray,{height:2.87,base:.3});
+ portal(855,879,39,teal,{name:'内仪门',height:3.62});
+ landmark('ninghall',17.8,8.6,{tile:blue,rich:true,height:4.96});
+ lodge(855,991,47,28,{tile:gray,name:'内厅'});
+ landmark('main',18.4,8.25,{name:'宁府正堂',rich:true,tile:ochre});
+ sideYard(949,932,1080,1188,slate,false);
+ landmark('keqing',13.6,5.98,{tile:gray,name:'贾蓉院'});
+ lodge(1022,1094,53,21,{tile:gray});plant(985,1122,7.2,'white');
+ lot(949,504,1079,870,'#d0c3aa');courtyard(949,504,1079,870,1014);
+ outbuilding(1014,526,82,22);outbuilding(1014,618,68,22);
+ walk(961,545,961,851);walk(1068,544,1068,790);
+ landmark('you',15.2,6.9,{tile:gray});landmark('office',10,4.9,{tile:teal});
+ plant(983,656,7.6,'pink');plant(1044,563,8.2,'old');plant(985,800,7.5,'white');
+ portal(1014,868,24);
+ lineX(949,1078,484);
+ for(let y=890;y<1196;y+=63)plant(966,y,7,'leaf');
+}
+function oldEastCourt(){
+ // The full eastern compound of Rong before the site of the garden was cleared.
+ lot(182,154,485,381,'#c7bca1');lot(202,176,460,358,'#ded0ad');
+ lineX(89,483,154);lineZ(181,153,381);lineZ(486,153,473);
+ lineX(181,444,381);lineX(201,487,196);
+ for(let x of [284,396])lineZ(x,197,380);
+ for(let [x,z,w,d] of [[237,227,59,18],[243,267,43,20],[341,273,46,21],[428,218,49,20],[431,293,50,22],[368,361,32,14],[428,407,52,19]])outbuilding(x,z,w,d,0,slate);
+ walk(194,234,194,309);walk(473,241,473,348);walk(296,207,296,300);
+ for(const [x,z] of [[221,331],[255,310],[347,231],[366,324],[417,340],[460,268],[302,341],[439,440],[272,374]])plant(x,z,7.4,z%2?'pink':'leaf');
+ serviceRow(507,154,579,380,2);serviceRow(507,380,579,515,1);
+}
+function eastGarden(){
+ const end=state.early?154:-190;
+ // The eastern strip survives the northward extension.
+ serviceRow(970,end,1100,463,state.early?3:6);
+ lineZ(949,end,650);lineX(875,949,end);
+ lineZ(875,rear,end);
+ const pineBeds=[[769,162,6],[765,363,8],[898,477,6],[790,516,6],[910,586,7],[735,678,7],[675,711,7]];
+ for(const [x,z,h] of pineBeds)if(x>751||z>514)plant(x,z,h,'pine');
+ lot(799,167,916,495,'#d5c7ad');
+ courtyard(799,167,916,495,857,39);
+ for(const x of [809,906]){
+  walk(x,184,x,339,teal);walk(x,360,x,474);
+  plant(x+(x<857?19:-19),308,6.9,'pink')
+ }
+ landmark('tian',14.33,7.32,{layers:2,rich:true,tile:teal,height:4.65});
+ lineX(801,915,352);
+ landmark('deng',14.9,7.45,{layers:2,tile:gray});
+ walk(823,471,888,471);plant(889,373,6.4,'white');plant(829,379,5.21,'pine');
+ const h=byId.xi;
+ landmark('xi',11.5,6.53,{tile:teal,noStairs:true,base:1.21});
+ gallery(h.x-6,h.z,h.x-15,h.z);gallery(h.x-15,h.z,h.x-15,h.z-6);
+ crag(X(866),Z(596),9,7.7);crag(X(786),Z(625),8.6,6.45);
+ crag(X(706),Z(674),8.8,5.56);crag(X(904),Z(555),5.6,6.61);
+ lodge(859,565,41,17,{open:true,tile:teal});lodge(744,622,38,18,{open:true,tile:blue,a:-.72});
+ trail(pathInGrid('M670 712 Q688 659 732 638 Q742 578 833 572 L864 533 L858 495'),2.47);
+ if(state.early){
+  trail(pathInGrid('M628 115 C678 168 613 270 635 374 Q678 415 628 555 L658 704'),2.2);
+  pond(pathInGrid('M620 38 Q650 66 682 66 C699 86 721 66 745 110 C761 132 746 156 770 184 C800 230 759 241 784 275 L795 300 Q745 263 746 324 Q763 356 796 308 C800 352 783 371 722 384 Q705 410 741 422 C752 444 725 454 739 480 C744 536 706 519 716 564 L694 570 Q690 527 668 572 L643 622 L633 630 Q638 591 659 561 C675 526 636 444 677 396 C701 346 747 301 692 267 C676 233 754 183 720 160 Q649 163 665 99 C693 54 634 74 620 38Z'));
+  lotus(X(722),Z(211));lotus(X(715),Z(374));lotus(X(682),Z(499));
+  bridge(X(722),Z(366),16.5,3.36,PI/2,1.76);
+  for(let [x,z,w,d,n] of [[641,280,5,51,9],[646,145,7,13,4],[637,505,5,24,5],[768,470,8,32,8],[779,78,12,7,6],[826,115,10,12,6],[672,185,7,10,4]])grove(X(x),Z(z),w,d,n)
+ }else{
+  pond(pathInGrid('M617 -310 Q655 -261 712 -244 Q737 -219 751 -201 C797 -158 790 -151 815 -144 Q884 -89 849 -56 Q868 -31 859 -11 C795 -49 791 75 857 1 Q880 33 843 61 L845 107 Q816 90 805 111 L792 158 L781 436 Q787 533 726 535 Q720 508 703 537 L656 590 L631 626 Q639 550 690 533 L751 525 C785 492 750 168 768 130 L774 66 Q790 47 764 17 Q739 -18 770 -92 C788 -142 700 -213 689 -201 Q651 -215 617 -310Z'));
+  lotus(X(801),Z(-66));lotus(X(767),Z(456));
+  for(const [x,z,w,d,n] of [[653,-224,10,4,5],[756,-194,4,6,4],[880,-64,4,15,5],[871,64,6,22,6],[912,66,9,27,6],[785,-257,9,7,5]])grove(X(x),Z(z),w,d,n);
+  walk(873,-154,927,-154,slate);walk(927,-154,927,-72,slate);walk(927,-72,897,-72);
+  walk(897,-72,897,19);walk(897,19,923,19);walk(923,19,923,123);walk(923,123,868,123);
+  outbuilding(889,-155,39,16);outbuilding(859,124,39,16);
+  bridge(X(774),Z(307),11.2,3,PI/2,1.2)
+ }
+ // A narrow channel runs behind the shrine towards the street outlet.
+ pond(pathInGrid('M636 621 Q646 643 639 701 L636 1091 Q637 1129 676 1107 L718 1114 Q763 1100 758 1120 L755 1265 Q769 1284 772 1231 L768 1108 C762 1081 705 1101 689 1092 Q645 1109 645 1085 L646 700 Q656 642 636 621Z'));
+ pond(pathInGrid('M719 1221 Q658 1231 682 1318 C692 1369 675 1406 675 1527 L688 1527 C680 1455 704 1383 692 1317 Q670 1245 719 1235Z'));
+ bridge(X(704),Z(1105),12,6,0,1.34);
+ for(let [x,z,w,d,n] of [[683,581,12,7,6],[867,629,20,4,7],[809,542,7,9,5],[928,350,4,53,9],[633,793,5,28,6],[664,1273,9,22,7],[633,1410,5,31,6]])grove(X(x),Z(z),w,d,n);
+ for(const x of [622,700])for(const y of [1195,1344,1390,1454])plant(x,y,6.8,'pine')
 }
 function banana(x,z){
  for(let i=0;i<5;i++){
@@ -1085,214 +1429,143 @@ function arch(x,z){
   box(0,6,0,8.6,2.21,.9,pearl);crown(10,3.2,7.47,1.65,teal,true);sign('省亲别墅',.61,6,5.3)
  })
 }
+// Register the garden drawing without changing its aspect ratio.
 function park(){
- // The central residence looks out across the two channels of the creek.
- building(-43,-75,20,8.82,{rich:true,name:'顾恩思义',tile:ochre});
- building(-43,-54.6,19.4,9.1,{rich:true,name:'大观楼',layers:2,tile:ochre,height:5.26});
- for(let t of both){
-  gallery(-43+t*20,-80,-43+t*20,-48,ochre);gallery(-43+t*20,-79,-43+t*9,-79,ochre);
-  building(-43+t*19,-53,6.61,6.61,{open:true,tile:ochre,layers:2,height:3.56});
-  tree(-43+t*14,-65,8,'old');tree(-43+t*15,-74,7.6,'pink');
+ const gx=u=>X(GX(u)),gz=v=>Z(GZ(v));
+ const bed=(l,t,r,b,c)=>lot(GX(l),GZ(t),GX(r),GZ(b),c);
+ const link=(x,y,u,v,c)=>gallery(gx(x),gz(y),gx(u),gz(v),c);
+ const ridge=(x,y,r,h)=>crag(gx(x),gz(y),r,h);
+ const sprig=(x,y,h,k)=>tree(gx(x),gz(y),h,k);
+ const border=(x,y,u,v)=>fence(gx(x),gz(y),gx(u),gz(v),ivory,3.12);
+ const aisle=(str,w=2.44)=>trail(gardenPath(str),w);
+ const edge=[[545,1021],[210,1021],[210,291],[940,291],[940,1193],[720,1193],[720,1021],[605,1021]];
+ for(let i=1;i<edge.length;i++)border(...edge[i-1],...edge[i]);
+ // Stone paths meander around hills, two branches of water and the walled palace.
+ aisle('M575 1020 C571 979 654 994 660 950 Q653 910 575 908 L575 821 C624 777 687 824 757 759 L798 724 C808 701 774 680 776 656 L936 656',3.24);
+ aisle('M575 908 C524 891 504 930 469 962 L394 981 M368 866 L325 826 L301 806 Q287 758 337 714 L394 668 L429 608 L388 568');
+ aisle('M573 812 C493 797 472 738 406 750 L377 781 L316 763 M393 790 L348 814 L331 876 Q305 912 276 920');
+ aisle('M260 357 C260 405 326 416 380 418 L430 416 Q453 462 461 505 L441 616 Q443 680 478 695 L575 709 L575 653',3.07);
+ aisle('M297 418 Q245 464 330 505 L310 587 Q309 618 353 624 M435 395 C465 344 489 399 617 393 L710 355 Q771 360 781 431 L717 518');
+ aisle('M680 573 L719 538 L745 535 M775 664 Q799 626 868 639 L895 596 L876 471 M695 808 Q751 803 793 863 L902 890 L923 924 L897 1050 L843 1159 Q764 1143 748 1139 L734 1018 Q714 954 678 956');
+ // North-west branch past the farm and across the southern waterside terraces.
+ pond(gardenPath('M239 346 C300 333 292 348 342 352 Q362 355 352 407 C360 442 434 404 439 469 Q453 503 426 561 L420 620 C433 713 455 718 561 732 Q715 764 727 708 L738 670 C684 631 698 480 780 484 C811 472 833 517 860 457 Q889 407 899 291 L911 291 Q892 496 812 532 Q823 569 844 592 L817 636 L776 674 Q774 764 709 780 C622 834 482 774 450 747 L403 710 Q356 720 345 695 L355 664 C420 661 395 606 399 551 C427 428 373 468 341 427 C314 404 310 376 245 369Z'));
+ pond(gardenPath('M237 354 Q209 413 243 478 Q253 490 233 556 C203 658 237 704 220 768 Q210 848 246 908 L216 956 L221 993 Q246 980 263 994 Q294 969 323 986 L347 952 Q315 929 342 882 C401 900 450 866 511 887 Q565 907 617 879 Q706 850 751 925 C813 990 881 951 940 988 L940 968 Q778 932 767 899 C755 839 662 839 630 830 Q581 842 539 822 Q519 810 494 846 Q460 854 403 839 C343 807 313 868 288 903 C226 889 267 789 299 755 Q344 729 335 679 L324 633 L303 655 Q330 700 261 741 Q218 704 255 631 L250 570 C267 535 306 467 251 440 Q225 400 254 357Z'));
+ for(const [x,y] of [[749,588],[808,556],[542,754],[361,855],[855,958],[270,971],[331,377],[405,625]])lotus(gx(x),gz(y));
+ for(const [x,y,l,w,a,h] of [[575,855,16,5.74,0,2.14],[490,856,13,2.9,0,1.3],[754,693,12.2,4.1,PI/2,1.54],[326,688,11,2.75,PI/2,1.24],[327,389,8.6,3.19,-.61,1.03],[413,609,9,2.85,PI/2,1.18],[249,752,9.3,3,PI/2,1.16],[896,966,10,2.9,-.16,1.23]])bridge(gx(x),gz(y),l,w,a,h);
+ landmark('qin',5.29,5.29,{y:2.38,base:.38,open:true,rich:true,height:4.16,roofH:3.7,tile:teal,noStairs:true});
+ // The main gate is west of the protruding southern garden residence.
+ landmark('gate',10.86,4.7,{tile:teal,gate:true,height:4.13,roofH:2.87});
+ ridge(568,958,7,6.6);ridge(520,976,4.8,4.3);ridge(623,949,4.7,4.66);
+ // The palace faces the south. Jia Yin Hall and the audience hall share the tower's axis.
+ bed(469,416,679,659,'#dbcca6');bed(556,450,594,698,'#eee2c0');
+ border(469,417,679,417);
+ for(const k of both){
+  const x=574+k*104;
+  border(x,418,x,653);border(x,653,575+k*38,653);
+  link(x-k*8,424,x-k*8,646,teal);link(575,425,x-k*8,425,teal);
+  for(const y of [465,579])outbuilding(GX(x-13*k),GZ(y),34,16,PI/2,slate);
+  building(gx(x-k*13),gz(643),5.2,5.2,{tile:ochre,open:true,height:3.32,layers:2});
+  sprig(575+k*57,495,6.13,'old');sprig(575+k*46,599,6.9,'pink')
  }
- arch(-43,-44);
- building(-43,7,16,6.75,{rich:true,name:'大观园',tile:teal,gate:true});
- crag(-44,-3.1,7.2,7.6);crag(-34,-4,4.22,5.2);tree(-51,-5,7,'old');
- // West: the bamboo court, island, water terrace, paddy and herb garden.
- gardenCourt(-78,-6.8,'潇湘馆',teal,12.8,-.09);
- for(const p of [[-69.3,-3.3,2.3],[-88,-12.9,3.5],[-66,-12.4,3.4],[-91,-2,2.8],[-72,1.4,1.8]])bamboo(...p);
- tree(-84,1,6.8,'white');rock(-68.7,.38,1.24,2.2);
- building(-110,-8,5.44,5.44,{name:'滴翠亭',tile:teal,roofH:3.85,base:1.21,noStairs:true});
- gallery(-110,-8,-116,-14,teal);
- const g=ground;g.beginPath();g.ellipse(-120,-23,11.68,9,.29,0,tau);g.fillStyle='#b0b675';g.fill();g.strokeStyle='#dbd3ac';g.lineWidth=1.1;g.stroke();
- bridge(-113,-32,12,3.26,.54,1.45);tree(-128,-24,7,'old');shrub(-114,-17);
- for(let i=0;i<11;i++){let t=random(.3,2.9);rock(-120+cos(t)*11.19,-23+sin(t)*8.74,random(.49,1.12))}
- gallery(-110,-8,-102,-13,teal);gallery(-102,-13,-98,-13,teal);
- building(-120,-23,10.82,6.61,{layers:2,tile:gray,name:'缀锦楼',a:.25});
- building(-79,-32.7,15.3,6.9,{tile:teal,name:'秋爽斋',a:-.11});
- gallery(-89,-33,-94,-29);tree(-69,-31,7,'pink');
- building(-115,-58,12.55,7.01,{tile:0xaf8548,name:'稻香村',a:.04,roofH:3.65,wall:0xe0c68e});
- wing(-126,-54,8,4.35,PI/2,olive);
- for(let j=0;j<4;j++){
-  let z=-48.61+j*2.1;
-  box(-113,.19,z,17.8,.37,1.91,0x95743b);
-  for(let k=0;k<5;k++)box(-113,.44,z-.82+k*.39,17.34,.46,.27,pick([0xb2b642,0xc3bc4d,0xb6ae36]))
- }
- for(let k=0;k<20;k++)box(-124+k*1.16,.69,-40.9,.12,1.4,.12,walnut);
- for(let t of [.39,1])box(-113,t,-40.9,23.5,.14,.12,walnut);
- building(-87,-56.7,10.42,5.68,{name:'藕香榭',tile:teal,noStairs:true,base:1.38,a:.17});
- gallery(-92,-56,-99.2,-51.4,teal);gallery(-99.2,-51.4,-104,-51.4,teal);
- gallery(-82,-58,-79,-62,teal);
- for(const [x,z,w,d] of [[-88,-61,2.2,4],[-85,-63,7,1.95],[-82.5,-67,1.9,8]]){
-  box(x,.78,z,w,.35,d,0xac833e);for(let t of both)rail([x+t*(w>3?0:.78)-w*.5*(w>3),.92,z+t*(w>3?.74:0)-d*.5*(w<3)],[x+t*(w>3?0:.78)+w*.5*(w>3),.92,z+t*(w>3?.74:0)+d*.5*(w<3)],0x966532,.9)
- }
- building(-116,-82,11,5.83,{tile:gray,name:'蓼风轩',a:-.11});
- gallery(-121,-78,-107,-72,gray);
- gardenCourt(-86.7,-83,'蘅芜苑',blue,13.7);
- crag(-93.1,-74.3,3.6,5.4);crag(-82,-75.5,3.45,4.63);tree(-74.2,-78.7,8,'leaf');
- // East: the hillside, temple, peach blossoms and the second bank.
- building(-5,-53,9,5.63,{name:'凹晶溪馆',tile:teal,a:.47});
- crag(-11,-67,6.4,6.8);
- building(-9,-67,6.85,6.85,{open:true,rich:true,tile:ochre,y:4.4,roofH:4.2,name:'凸碧山庄',noStairs:true});
- gardenCourt(27,-66,'栊翠庵',gray,11.15,-.16);
- grove(27,-50,22,8,7,['pink','white','pink'],5.3,8.6);
- building(21.5,-33,15,7.69,{name:'嘉荫堂',rich:true,tile:gray});
- gallery(30,-32,37,-37);gallery(37,-37,37,-44);
- building(-10,-90,13.66,6.04,{name:'梨香院',tile:gray});
- fence(-21,-95,-21,-83);fence(-21,-83,-13,-83);fence(-7,-83,1,-83);fence(1,-83,1,-95);
- gardenCourt(22,2,'怡红院',ochre,16.65,.021);
- tree(14,8.4,8,'pink');banana(29,8.4);
- gallery(33.64,1,33.64,10,teal);
- for(let x of [-136,45])fence(x,-95,x,6,ivory,3);
- fence(-136,-95,45,-95,ivory,3);fence(-136,7,-51,7);fence(-35,7,6,7);fence(6,7,6,17);fence(6,17,45,17);fence(45,17,45,6);
- for(let p of [[-125,-66,5,8],[-56,-89,12,10],[-28,-89,5.6,7],[-25,-6,5,6],[34,-79,5.54,8],[1,-26,6.3,7],[-118,-4,4,5],[-9,-8,3,5]])crag(...p);
- for(const [x,z,w,d,n] of [[-124,0,19,9,5],[-107,-33,12,7,4],[-103,-66,11,10,4],[-132,-84,6,17,6],[-116,-92,26,3,5],[-105,-82,5,17,4],[-60,-87,18,8,8],[-26,-89,16,7,6],[15,-91,12,9,4],[34,-83,15,10,7],[40,-47,5,39,6],[5,-32,6,11,5],[8,4,7,14,3],[40,3,4,17,4],[-21,1,22,6,6],[-63,0,5,12,4],[-56,-27,10,3,3],[-34,-29,10,3,3],[-67,-52,4,17,3],[-16,-56,4,16,4],[-100,0,11,7,3]])grove(x,z,w,d,n);
- for(let [x,z] of [[-88,-24],[-123,-37],[-115,-35],[-60,-15],[-32,-9],[15,-4],[36,-20],[-113,-65],[-78,-51],[13,-45]])tree(x,z,7.4,'pink')
-}
-function eastGarden(){
- fence(46,-94,138,-94);fence(139,-94,139,86);
- fence(95,-94,95,31);
- building(77,-43,15,8.3,{name:'天香楼',layers:2,rich:true,tile:teal});
- gallery(68,-47,68,-29);gallery(68,-29,84,-29);
- building(76,-7,12.5,7.53,{name:'登仙阁',layers:2,tile:gray});
- building(70,-68,10.94,6.83,{name:'凝曦轩',a:.16,tile:gray});
- crag(82,-81,10.4,14.3);crag(70,16,10.6,9.7);
- crag(57,-74,5,8);crag(86,-22,5,9);
- for(let [x,z,w,d,n] of [[65,-90,30,6,7],[84,-69,10,10,5],[90,-45,6,26,6],[69,-19,21,8,6],[87,11,6,33,7],[62,9,13,10,4],[36,28,24,5,5],[54,-4,4,13,3],[88,-84,10,12,5]])grove(x,z,w,d,n);
- fence(95,-13,139,-13);
- for(let j=0;j<2;j++){
-  const z=-84+j*37;
-  wing(117,z,23,6,0,blue);wing(104,z+12,16.5,4.6,PI/2);wing(131,z+12,16.5,4.6,PI/2);
-  wing(117,z+21,16,4.4);
-  paving(117,z+11,14,12,'#dcc9a7');
-  tree(110,z+7,8,'pink');tree(126,z+15,8.1,'leaf');grove(116,z+28,27,4,6);
- }
- wing(118,-3,24.2);gallery(102,-3,102,20);gallery(133,-3,133,20);tree(110,9,7.5,'old');tree(127,14,8.9,'pink');wing(117,19,15)
-}
-function streetGate(x,n){
- building(x,85.3,22,7.89,{gate:true,rich:true,tile:blue,name:n,height:5.66,roofH:4.14});
- // Paired stone lions flank each main gate.
- for(let t of both)local(x+t*9.41,93,0,()=>{
-  box(0,.28,0,2.42,.54,2.25,stone);box(0,.91,0,1.9,.79,1.74,pearl,6);box(0,1.46,0,2.19,.3,2.08,ivory);
-  lump(0,2.17,-.23,.91,.91,1.02,stone,7,0,.08);lump(0,3.29,.15,.91,.91,.9,pearl,7,0,.08);
-  for(let s of both){
-   rod([s*.48,1.66,.5],[s*.35,2.8,.38],.27,pearl,.37);
-   lump(s*.68,3.94,.14,.32,.34,.29,stone,5,0);lump(s*.38,3.43,.94,.11,.08,.09,gray,4,0)
+ landmark('palace',15.4,7.4,{rich:true,name:'顾恩思义',tile:ochre,height:4.84});
+ landmark('tower',14,7.67,{rich:true,tile:ochre,layers:2,height:4.61});
+ landmark('jia',11.63,5.2,{tile:teal});
+ arch(gx(575),gz(709));
+ // West of Qinfang Stream.
+ const retreat=(id,w,tile,r=10.7,a=0)=>{
+  const p=byId[id];local(p.x,p.z,a,()=>{
+   wall(0,-5.79,2*r);for(const k of both){
+    wall(k*r,1.7,15,PI/2);wall(k*(r/2+1.13),9.2,r-2.17)
+   }
+   moon(0,9.2);building(0,0,w,5.67,{tile,name:p.name,height:4.06});
+   gallery(-r+1.95,-2,-r+1.95,8,gray);shrub(-4.5,6.3);shrub(4.5,6.4)
+  })
+ };
+ retreat('xiao',11.21,teal,10.54,-.44);
+ for(const p of [[357,922,2.41],[385,907,3.33],[431,913,3.2],[457,936,2.8],[437,981,1.72],[345,938,2.3]])bamboo(gx(p[0]),gz(p[1]),p[2]);
+ sprig(368,970,6.38,'white');
+ landmark('di',4.56,4.56,{open:true,tile:teal,base:1.1,noStairs:true,roofH:3.32});link(286,944,287,893);
+ landmark('zi',8.4,5.75,{layers:2,tile:gray,height:3.74,a:.62});link(267,824,300,817);
+ landmark('qiu',11.66,5.27,{tile:teal});link(386,798,351,784);sprig(468,806,6.4,'pink');
+ landmark('ou',8.48,4.61,{tile:teal,noStairs:true,base:1.36,a:.08});
+ link(360,681,330,692,teal);link(402,682,421,717,teal);
+ bridge(gx(382),gz(645),9.3,2.32,0,.88);
+ landmark('dao',10.2,5.38,{tile:0xaf8548,a:.47,roofH:3.41,wall:0xe0c68e});
+ local(gx(286),gz(601),.45,()=>{
+  for(let j=0;j<4;j++){
+   let z=j*1.49;
+   box(0,.19,z,11.9,.37,1.4,0x95743b);
+   for(let k=0;k<4;k++)box(0,.44,z-.54+k*.36,11.61,.46,.24,pick([0xb2b642,0xc3bc4d,0xb6ae36]))
   }
-  lump(0,3.04,.91,.56,.32,.32,ivory,6,0);lump(0,3.22,1.13,.24,.18,.19,stone,5,0)
- })
-}
-function mansions(){
- const w=(x1,x2,z,col=ivory,h)=>fence(x1,z,x2,z,col,h),v=(x,z1,z2,col=ivory,h)=>fence(x,z1,x,z2,col,h);
- const gates=[[-139,-113],[-103,-88],[-66,-54],[-44,-6],[6,45],[55,62],[84,97],[107,139]];
- for(let [a,b] of gates)w(a,b,86,brick,4.3);
- for(let x of [-108,-49,50,102])building(x,86,8.7,4.4,{gate:true,tile:gray,height:3.63,base:.4});
- streetGate(-77,'敕造荣国府');streetGate(73,'敕造宁国府');
- v(-139,8,86,brick,4);v(-6,7,86,brick,4);v(6,19,86,brick,4);v(-98,28,86);v(-56,12,86);
- // Rong. The side gate, covered walks and back lane are separate from the reception axis.
- building(-77,25,22,9.3,{name:'荣禧堂',rich:true,tile:ochre});
- building(-77,48,19.8,7.57,{tile:gray,rich:true,name:'荣府大厅'});
- building(-77,67.4,12,4.34,{gate:true,tile:teal,height:3.88});
- for(let t of both){
-  gallery(-77+t*17,21,-77+t*17,40);wing(-77+t*17,53,17.81,4.7,PI/2);
-  gallery(-77+t*17,67.4,-77+t*6.12,67.4);
-  tree(-77+t*11.71,36,7.47,t<0?'old':'white');tree(-77+t*10.88,59.3,6.76,'leaf');
-  tree(-77+t*17.36,75.6,7.93,'old');shrub(-77+t*11.72,75.6)
+  for(let k=0;k<15;k++)box(-6+k*.86,.69,5.77,.12,1.4,.12,walnut);
+  for(let t of [.39,1])box(0,t,5.77,12.7,.14,.12,walnut)
+ });
+ landmark('liao',8.59,4.35,{tile:gray});link(315,478,373,478,gray);
+ retreat('bao',10.17,blue,9.5);
+ ridge(380,391,2.7,4.4);ridge(438,392,2.88,4.92);sprig(440,343,6.02,'leaf');
+ // East hill and lakeshore, temple and the secluded red court.
+ landmark('ao',9.5,5.15,{tile:teal,noStairs:true,base:1.16});
+ link(746,527,722,531,gray);
+ ridge(571,345,8.38,6.85);
+ landmark('tu',6.83,6.83,{open:true,rich:true,tile:ochre,y:4.32,roofH:4.18,noStairs:true});
+ retreat('cui',10.86,gray,11.5,.06);
+ building(gx(862),gz(710),10.29,4.76,{tile:gray});link(903,713,904,776);
+ retreat('yi',14.5,ochre,14.5);
+ sprig(794,1066,7.25,'pink');banana(gx(868),gz(1066));
+ outbuilding(GX(831),GZ(1137),32,15,0,blue);link(781,1099,781,1140);link(878,1098,875,1144);
+ for(const p of [[264,325,6.5,6.15],[492,335,8,6.16],[643,346,7.41,6.2],[773,366,9.16,10.2],[831,388,6.45,7.32],[883,556,4.7,6.3],[868,606,4.21,6.98],[701,885,7.12,5.54],[775,920,4.9,5.6],[435,716,3.11,3.74],[460,986,4.4,3.3]])ridge(...p);
+ for(const [x,y,w,d,n] of [[273,309,15,3,6],[304,442,12,10,6],[369,461,8,5,4],[311,669,6,7,5],[358,752,9,8,5],[471,824,3,5,3],[269,724,4,4,3],[330,973,7,6,6],[438,875,9,5,6],[506,925,8,3,4],[486,383,7,4,5],[622,319,10,5,7],[727,421,11,6,9],[877,370,5,13,6],[917,530,3,21,6],[879,614,12,5,7],[855,766,10,3,5],[849,891,17,6,10],[914,848,4,22,9],[757,1125,5,17,7],[853,1172,20,4,9],[921,1084,4,22,10],[714,637,5,6,5],[642,811,7,3,5],[255,516,4,12,6]]){
+  grove(gx(x),gz(y),w,d,n,['leaf','old','pink','white','leaf','pine'],4.63,7.96)
  }
- building(-118,17,15.26,5.14,{tile:gray});
- building(-116,34.2,19.4,7.92,{name:'荣庆堂',tile:teal,rich:true,height:4.69});
- building(-93.9,15.4,12,5.67,{tile:gray});w(-137,-100,25);
- wing(-132,42,21,4,PI/2);gallery(-102,29,-102,55);gallery(-132,54,-115,54);
- building(-108,54,8.3,4.86,{open:true,gate:true,tile:teal,roofH:2.94,name:'垂花门'});
- wing(-124,66,14.5,5.65);wing(-134,73,17,4.26,PI/2);
- tree(-121.8,46,8.8,'pink');tree(-105.7,42,6.9,'leaf');tree(-135,20,7.4,'pine');tree(-119,75,8,'old');
- building(-42.1,26.3,14.3,6.91,{name:'王夫人院',tile:gray});
- wing(-16.9,28.6,11.5,5.85);wing(-42,46,14.42);
- v(-29,10,48);w(-55,-9,53);gallery(-53,23,-53,44);
- tree(-47,37,7.5,'white');tree(-22,43,8,'pine');tree(-36,13,7,'pink');
- building(-23.4,62,16.3,7.2,{name:'贾赦院',tile:gray});
- wing(-43.2,67.1,13,4.7,PI/2);wing(-15,78,10.3,4.6);grove(-32,75,10,9,5,['leaf','pink','pine'],5.8,8.1);
- crag(-13,70,3.45,4.41);
- // Ning. Shrine on the west, halls in the centre, daily living quarters to the east.
- v(49,29,86);v(96,27,86);w(49,139,27);w(9,48,43);
- building(73,36,20.7,8.95,{name:'宁府正堂',rich:true,tile:ochre});
- building(73,56.25,18.33,7.61,{name:'宁府大厅',rich:true,tile:teal,height:4.9});
- building(73,70.8,11,4.45,{gate:true,tile:gray,height:3.51});
- for(let t of both){
-  wing(73+t*17,41,17.64,4.49,PI/2);gallery(73+t*18,50,73+t*18,71);gallery(73+t*18,70.8,73+t*5.75,70.8);
-  tree(73+t*12,63,6.83,'leaf');tree(73+t*14,78,6.8,'old');shrub(73+t*11,48)
- }
- building(27,51.3,17.45,7.7,{name:'贾氏宗祠',rich:true,tile:blue,height:5.3});
- building(27,72.2,12,5,{gate:true,tile:gray});gallery(11.3,51,11.3,72);gallery(42,51,42,72);
- for(let x of [17,37]){tree(x,64,8,'pine');tree(x,78.6,7.3,'old')}
- building(117,35.8,17,6.59,{name:'尤氏院',tile:gray});wing(132,46,13.7,4.5,PI/2);
- building(109,56,12.81,5.77,{name:'抱厦',tile:teal});wing(128,58,10.56,4.9);
- w(97,138,64);building(117.2,72,13.6,5.59,{tile:gray});
- tree(106,44,8.8,'pink');tree(125,50,6.44,'pine');tree(129.3,79.5,6.76,'white');
- for(let t of both){
-  for(let i=0;i<29;i++){
-   const x=t*random(141,144),z=i*6.3-90;
-   tree(x,z,random(5.1,9.7),pick(['leaf','pine','pink','old']));
-   if(i%4===0)rock(x+random(-1,1),z+2,2)
-  }
- }
- for(let x=-134;x<=136;x+=6){
-  if(x<32||x>64)tree(x+random(-1,1),random(-100,-96),random(6,12.55),pick(['pine','leaf','pink','leaf','old']));
-  if([73,-77,-108,-49,50,102,0].every(k=>abs(x-k)>10)){
-   tree(x,random(97,100),random(5.2,7.62),pick(['old','leaf','white','pink']));shrub(x+2.45,99,1.66)
-  }
- }
- gallery(-26.6,22,-26.6,39,gray);wing(-17.6,49,12.8,4.17);tree(-13.7,38,6.76,'pink');
- wing(-126,77.3,11.7,4.75);tree(-100.8,69,6,'white');shrub(-104,77.5);
- for(let [x,z,h,t] of [[-18,15,7,'leaf'],[-34,32,6,'pink'],[39,40,8,'old'],[117,24,6,'white'],[135,72,7.3,'pink'],[104,76,7,'pine'],[-83,13,6,'white'],[-54,15,6,'pink'],[92,32,6,'white'],[16,35,7,'pink'],[-111,70,5.81,'pine']])tree(x,z,h,t);
- for(let x of [-131,-100,-59,-34,-11,12,40,91,121,135])tree(x,89.2,random(5,7.56),pick(['old','leaf','pink']));
 }
 function buildWorld(){
- building=frameObject(building);wing=frameObject(wing);gallery=frameObject(gallery,3.2);
- tree=frameObject(tree,3);landscape();park();eastGarden();mansions()
+ resetMesh();positionSites(state.early);landscape();servantsAndRear();
+ frontages();rongHouse();ningHouse();eastGarden();
+ if(state.early)oldEastCourt();else park()
 }
 
-// Each entry contains a stable link id, a 3D anchor, a framing width, a chapter and a short guide.
+// Each entry contains a stable link id, an anchor id, a framing width, a chapter and a short guide.
 const zones=['荣国府','宁国府','大观园'];
 const places=[
- ['rong',0,'荣国府正门',-77,85,12,50,3,'林黛玉 贾母','越过宁府再往西，才到外祖母家。黛玉从轿里看到的正门与东府相仿，她坐的轿子却绕到了西边的角门。','荣府 西府 宁荣街'],
- ['west',0,'西角门',-108,86,6.7,32,3,'林黛玉','这道窄门才是黛玉入府的起点。进去一段路，原先的轿夫便停步退出，换了府里的小厮抬轿。','荣府角门'],
- ['flower',0,'垂花门',-108,54,7.8,32,3,'林黛玉 贾母','小厮把轿子抬到这里就退了出去。众婆子上前掀帘，扶黛玉下轿。沿着抄手游廊再往里，便是外祖母的院子。','抄手游廊'],
- ['matriarch',0,'贾母院',-116,34.2,12,48,3,'贾母 林黛玉 王熙凤 贾宝玉','黛玉在这里拜见外祖母。王熙凤还没走进屋，笑声就先到了。到了晚上，宝玉也回来了，两人一见都觉得面熟。','荣庆堂 史太君 老太太 史湘云'],
- ['feng',0,'凤姐院',-93.9,15.4,8,37,6,'王熙凤 贾琏 平儿 刘姥姥','刘姥姥头一回进荣府，由周瑞家的引到凤姐处。平儿先出来招呼，刘姥姥见她穿戴气派，差点把她当成了凤姐。','琏二奶奶 机关算尽'],
- ['hall',0,'荣府大厅',-77,48,12,48,3,'贾政 林黛玉','从中路往北看，宽阔的甬道把前厅和内院串了起来。黛玉从另一边穿过穿堂，才见到正房和荣禧堂的匾额。','正厅 外厅'],
- ['rongxi',0,'荣禧堂',-77,25,13.1,51,3,'贾政 王夫人 林黛玉','迎面一块青地赤金大匾，写着「荣禧堂」。黛玉留意到匾上赐给荣国公贾源的落款，又看到紫檀案和两溜楠木交椅。','贾源 正房'],
- ['wang',0,'王夫人院',-42.1,26.3,9,39,3,'王夫人 林黛玉 贾宝玉','王夫人平日坐卧在正室旁的耳房。黛玉第一次来，先悄悄打量座次，在临窗的椅子上坐下，听舅母嘱咐她留心宝玉。','贾政 东院'],
- ['she',0,'贾赦院',-23.4,62,9.5,40,3,'贾赦 邢夫人 林黛玉','邢夫人带黛玉出西角门，乘车往东，经过荣府正门再进黑油大门。黛玉见院里树木山石俱全，猜这里原是旧花园的一部分。','大老爷 黑油大门 旧园'],
- ['pear',0,'梨香院',-10,-90,8.2,39,4,'薛宝钗 薛姨妈 薛蟠','宝钗一家初进贾府时住在这里。院子另有门通街，后来又用来安顿学戏的女孩。图中按复原图放在荣府东北后街一带。','薛家 戏班 龄官'],
- ['ning',1,'宁国府正门',73,85,12,50,3,'贾珍 林黛玉','从东向西走，最先看到的就是这一座门。门前一对石狮子，匾上写着「敕造宁国府」。黛玉猜到，这是外祖家的长房。','宁府 东府 宁荣街'],
- ['shrine',1,'贾氏宗祠',27,51.3,11.7,46,53,'贾敬 贾珍 薛宝琴','宗祠另在宁府西边一院。宝琴头一次随众人来，细看门额和长联。除夕祭宗祠时，荣宁两府的子孙按辈分列班。','贾家 祭祖 宗庙'],
- ['ninghall',1,'宁府大厅',73,56.25,10.8,48,53,'贾珍 贾蓉','过仪门，来到宁府中路的大厅。年节时，从大门往里一路开门，阶下挂起朱红高灯，穿过暖阁和内厅才到正堂。','暖阁 内厅'],
- ['main',1,'宁府正堂',73,36,12.7,49,53,'贾母 贾珍 贾蓉','宗祠祭礼一毕，众人再到正堂。宁荣二祖的遗像高悬，内外按长幼列队，一道一道往上传菜。','宁国府正堂 祭祖'],
- ['you',1,'尤氏院',117,35.8,9,42,11,'尤氏 贾珍 王熙凤','贾敬过寿，尤氏在宁府接待来客。园里已经开戏，凤姐却先去看望病中的秦可卿，迟些才上天香楼。','东路'],
- ['keqing',1,'秦氏卧房',117.2,72,8,37,5,'秦可卿 贾宝玉 贾蓉','宝玉跟着贾母到宁府赏梅，午倦时由秦可卿安顿歇息。他刚合上眼，梦里便随着秦氏走进一处朱栏白石、绿树清溪的所在。','太虚幻境 秦氏房'],
- ['office',1,'抱厦',109,56,8.4,38,14,'王熙凤 来升媳妇','协理宁国府时，凤姐每天清早到这里点卯。谁管茶水、谁看器皿、谁来领牌，一件件分派清楚，迟到的也照规矩处置。','协理宁国府'],
- ['tian',1,'天香楼',77,-43,19.5,48,11,'王熙凤 尤氏 贾珍','会芳园里的高楼。贾敬寿日，凤姐从后门登楼，女眷在楼上点戏。她往楼下一望，才知男客已去了凝曦轩。','会芳园 寿宴'],
- ['deng',1,'登仙阁',76,-7,15,39,14,'秦可卿 王熙凤','秦可卿的灵柩停在会芳园里。凤姐来宁府，先进登仙阁哭灵，随后入抱厦查点人手。图中把不同时期的园景并列展示。','会芳园 停灵'],
- ['xi',1,'凝曦轩',70,-68,8,35,11,'贾珍 贾蓉','天香楼上还在唱戏，男客已转到这边饮酒，另带了演奏十番的乐人。两处相望，同一场寿宴就有了两种声音。','会芳园'],
- ['gate',2,'大观园正门',-43,7,11,44,17,'贾政 贾宝玉 贾珍','园子落成，贾政带清客来验看，也带上了宝玉。进门先见假山，整座园子藏在石头背后，要走进去才能慢慢看全。','园门 试才题对额'],
- ['rock',2,'曲径通幽',-44,-3.1,7,35,17,'贾宝玉 贾政','迎面的山石挡住视线，白石上留着题字的地方。宝玉说这里只是引人入胜的第一步，借一句旧诗「曲径通幽处」便好。','翠嶂 大假山'],
- ['qin',2,'沁芳亭',-43,-20,13.9,37,17,'贾宝玉 贾政','三孔石桥上有亭。众人议论该题「翼然」还是「泻玉」，宝玉却从水与花的相遇想到「沁芳」。贾政听了，捻须点头。','沁芳桥 沁芳溪 沁芳亭桥 沁芳闸'],
- ['xiao',2,'潇湘馆',-78,-6.8,9.3,39,23,'林黛玉 紫鹃 雪雁','黛玉看中了竹子掩着的曲栏，觉得这里比别处更幽静。宝玉一听就拍手，说自己住怡红院，两个人离得近，住处又都清幽。','有凤来仪 潇湘妃子 竹林 颦儿 黛玉葬花'],
- ['yi',2,'怡红院',22,2,9.7,44,23,'贾宝玉 袭人 晴雯','一边是芭蕉，一边是西府海棠。宝玉最初题作「红香绿玉」，元春赐名「怡红快绿」，院子也就有了怡红院这个名字。','怡红公子 红香绿玉 怡红快绿 刘姥姥'],
- ['bao',2,'蘅芜苑',-86.7,-83,9.8,41,23,'薛宝钗 莺儿','院前山石遮着房子，奇草仙藤一路攀上去。刘姥姥游园那天，贾母走进宝钗的屋子，才发现室内陈设清简得像雪洞一般。','蘅芷清芬 蘅芜君 蘅芜院 宝姐姐'],
- ['dao',2,'稻香村',-115,-58,9.2,40,23,'李纨 贾兰','竹篱、茅舍和成畦的庄稼，让富贵人家的园子里有了一片田野。元春读了黛玉代宝玉作的《杏帘在望》，又把浣葛山庄改作稻香村。','稻香老农 浣葛山庄 杏帘在望'],
- ['qiu',2,'秋爽斋',-79,-32.7,9.1,40,37,'贾探春 贾宝玉 李纨','探春一封花笺邀众人来结诗社。恰逢贾芸送来两盆白海棠，大家便以花为题，限韵作诗，海棠诗社就这样开张了。','晓翠堂 蕉下客 海棠诗社 刘姥姥'],
- ['zi',2,'缀锦楼',-120,-23,15,38,23,'贾迎春 司棋','这里是迎春在园中的住处。楼倚着紫菱洲，临水一面留出看荷的地方。后来迎春出嫁，宝玉再来旧地，只见池边草木渐衰。','紫菱洲 菱洲'],
- ['liao',2,'蓼风轩',-116,-82,8.5,35,23,'贾惜春 入画','众姊妹迁入大观园时，惜春分得蓼风轩。后来刘姥姥说想把园景带回家给人看，贾母便把画园子的差事交给了惜春。','藕榭 暖香坞 大观园图'],
- ['ou',2,'藕香榭',-87,-56.7,8.4,39,38,'史湘云 薛宝钗 林黛玉','水榭四面开窗，左右曲廊通岸，背后还有竹桥。史湘云做东，宝钗帮着筹划，众人在桂花香里吃螃蟹、作菊花诗。','螃蟹宴 诗社'],
- ['di',2,'滴翠亭',-110,-8,9.7,32,27,'薛宝钗 小红 坠儿','宝钗拿扇子追一双玉色蝴蝶，追到池中亭外，忽然听见小红和坠儿的私语。隔着一扇纸窗，扑蝶的闲趣变成了一场急智。','扑蝶 林红玉'],
- ['cui',2,'栊翠庵',27,-66,9.2,35,41,'妙玉 刘姥姥 贾母','贾母带刘姥姥到庵里吃茶。妙玉另把宝钗和黛玉拉到耳房喝体己茶，宝玉也跟进来。这一盏用的水，是多年前收的梅花雪。','梅花雪 拢翠庵'],
- ['jia',2,'嘉荫堂',21.5,-33,12,42,75,'贾母 邢夫人 王夫人','中秋的月亮升起来，月台上陈着瓜饼果品，斗香和烛火都点着。贾母先带众人拜月，再提议到山上赏月。','中秋 祭月'],
- ['tu',2,'凸碧山庄',-9,-67,17.6,35,76,'贾母 林黛玉 史湘云','高处看月，山风送来远处的笛声。山坡下还有一处临水的小馆，和这里恰成一对，一高一低，一明一暗。','中秋 赏月'],
- ['ao',2,'凹晶溪馆',-5,-53,9.4,34,76,'林黛玉 史湘云 妙玉','黛玉和湘云下山来到池边，临水联诗。白鹤忽然从暗处飞起，湘云得了「寒塘渡鹤影」，黛玉接出「冷月葬花魂」。','凹晶馆 联诗 中秋'],
- ['tower',2,'大观楼',-43,-54.6,19.4,54,18,'贾元春 贾宝玉','元春省亲，遍览园中景物后给各处赐名，正楼定名为大观楼。站在楼前回望，牌坊、亭桥和园门在同一条线上。','省亲别墅 元妃省亲 正楼'],
- ['palace',2,'顾恩思义殿',-43,-75,13.2,49,18,'贾元春 贾母 贾政','省亲别墅的正殿留到元春亲自题匾。她在这里受礼、赐宴、题诗。「顾恩思义」四字背后，既有君臣之礼，也有家人重逢之情。','元妃省亲 正殿']
-].map(([id,zone,name,x,z,h,size,ch,people,text,keys])=>({id,zone,name,x,z,h,size,ch,people:people.split(' '),text,keys}));
+ ['rong',0,'荣国府正门',8.8,37,3,'林黛玉 贾母','越过宁府再往西，才到外祖母家。黛玉从轿里看到的正门与东府相仿，她坐的轿子却绕到了西边的角门。','荣府 西府 宁荣街'],
+ ['west',0,'西角门',5.7,26,3,'林黛玉','这道窄门才是黛玉入府的起点。进去一段路，原先的轿夫便停步退出，换了府里的小厮抬轿。','荣府角门'],
+ ['flower',0,'垂花门',6.2,27,3,'林黛玉 贾母','小厮把轿子抬到这里就退了出去。众婆子上前掀帘，扶黛玉下轿。沿着抄手游廊再往里，便是外祖母的院子。','抄手游廊'],
+ ['matriarch',0,'贾母院',12,48,3,'贾母 林黛玉 王熙凤 贾宝玉','黛玉在这里拜见外祖母。王熙凤还没走进屋，笑声就先到了。到了晚上，宝玉也回来了，两人一见都觉得面熟。','荣庆堂 史太君 老太太 史湘云'],
+ ['feng',0,'凤姐院',8,37,6,'王熙凤 贾琏 平儿 刘姥姥','刘姥姥头一回进荣府，由周瑞家的引到凤姐处。平儿先出来招呼，刘姥姥见她穿戴气派，差点把她当成了凤姐。','琏二奶奶 机关算尽'],
+ ['hall',0,'荣府大厅',12,48,3,'贾政 林黛玉','从中路往北看，宽阔的甬道把前厅和内院串了起来。黛玉从另一边穿过穿堂，才见到正房和荣禧堂的匾额。','正厅 外厅'],
+ ['rongxi',0,'荣禧堂',11.7,49,3,'贾政 王夫人 林黛玉','迎面一块青地赤金大匾，写着「荣禧堂」。黛玉留意到匾上赐给荣国公贾源的落款，又看到紫檀案和两溜楠木交椅。','贾源 正房'],
+ ['wang',0,'王夫人院',9,39,3,'王夫人 林黛玉 贾宝玉','王夫人平日坐卧在正室旁的耳房。黛玉第一次来，先悄悄打量座次，在临窗的椅子上坐下，听舅母嘱咐她留心宝玉。','贾政 东院'],
+ ['she',0,'贾赦院',9.5,40,3,'贾赦 邢夫人 林黛玉','邢夫人带黛玉出西角门，乘车往东，经过荣府正门再进黑油大门。黛玉见院里树木山石俱全，猜这里原是旧花园的一部分。','大老爷 黑油大门 旧园'],
+ ['pear',0,'梨香院',8.2,39,4,'薛宝钗 薛姨妈 薛蟠','宝钗一家初进贾府时住在这里。院子另有门通街，后来又用来安顿学戏的女孩。图中按复原图放在荣府东北后街一带。','薛家 戏班 龄官'],
+ ['ning',1,'宁国府正门',8.8,37,3,'贾珍 林黛玉','从东向西走，最先看到的就是这一座门。门前一对石狮子，匾上写着「敕造宁国府」。黛玉猜到，这是外祖家的长房。','宁府 东府 宁荣街'],
+ ['shrine',1,'贾氏宗祠',10.5,40,53,'贾敬 贾珍 薛宝琴','宗祠另在宁府西边一院。宝琴头一次随众人来，细看门额和长联。除夕祭宗祠时，荣宁两府的子孙按辈分列班。','贾家 祭祖 宗庙'],
+ ['ninghall',1,'宁府大厅',10.8,48,53,'贾珍 贾蓉','过仪门，来到宁府中路的大厅。年节时，从大门往里一路开门，阶下挂起朱红高灯，穿过暖阁和内厅才到正堂。','暖阁 内厅'],
+ ['main',1,'宁府正堂',11.1,46,53,'贾母 贾珍 贾蓉','宗祠祭礼一毕，众人再到正堂。宁荣二祖的遗像高悬，内外按长幼列队，一道一道往上传菜。','宁国府正堂 祭祖'],
+ ['you',1,'尤氏院',9,42,11,'尤氏 贾珍 王熙凤','贾敬过寿，尤氏在宁府接待来客。园里已经开戏，凤姐却先去看望病中的秦可卿，迟些才上天香楼。','东路'],
+ ['keqing',1,'秦氏卧房',8,37,5,'秦可卿 贾宝玉 贾蓉','宝玉跟着贾母到宁府赏梅，午倦时由秦可卿安顿歇息。他刚合上眼，梦里便随着秦氏走进一处朱栏白石、绿树清溪的所在。','太虚幻境 秦氏房'],
+ ['office',1,'抱厦',7.5,29,14,'王熙凤 来升媳妇','协理宁国府时，凤姐每天清早到这里点卯。谁管茶水、谁看器皿、谁来领牌，一件件分派清楚，迟到的也照规矩处置。','协理宁国府'],
+ ['tian',1,'天香楼',17,43,11,'王熙凤 尤氏 贾珍','会芳园里的高楼。贾敬寿日，凤姐从后门登楼，女眷在楼上点戏。她往楼下一望，才知男客已去了凝曦轩。','会芳园 寿宴'],
+ ['deng',1,'登仙阁',15,39,14,'秦可卿 王熙凤','秦可卿的灵柩停在会芳园里。凤姐来宁府，先进登仙阁哭灵，随后入抱厦查点人手。图中把不同时期的园景并列展示。','会芳园 停灵'],
+ ['xi',1,'凝曦轩',8,35,11,'贾珍 贾蓉','天香楼上还在唱戏，男客已转到这边饮酒，另带了演奏十番的乐人。两处相望，同一场寿宴就有了两种声音。','会芳园'],
+ ['gate',2,'大观园正门',7.7,33,17,'贾政 贾宝玉 贾珍','园子落成，贾政带清客来验看，也带上了宝玉。进门先见假山，整座园子藏在石头背后，要走进去才能慢慢看全。','园门 试才题对额'],
+ ['rock',2,'曲径通幽',7,35,17,'贾宝玉 贾政','迎面的山石挡住视线，白石上留着题字的地方。宝玉说这里只是引人入胜的第一步，借一句旧诗「曲径通幽处」便好。','翠嶂 大假山'],
+ ['qin',2,'沁芳亭',11.5,34,17,'贾宝玉 贾政','三孔石桥上有亭。众人议论该题「翼然」还是「泻玉」，宝玉却从水与花的相遇想到「沁芳」。贾政听了，捻须点头。','沁芳桥 沁芳溪 沁芳亭桥 沁芳闸'],
+ ['xiao',2,'潇湘馆',8.5,35,23,'林黛玉 紫鹃 雪雁','黛玉看中了竹子掩着的曲栏，觉得这里比别处更幽静。宝玉一听就拍手，说自己住怡红院，两个人离得近，住处又都清幽。','有凤来仪 潇湘妃子 竹林 颦儿 黛玉葬花'],
+ ['yi',2,'怡红院',9.7,44,23,'贾宝玉 袭人 晴雯','一边是芭蕉，一边是西府海棠。宝玉最初题作「红香绿玉」，元春赐名「怡红快绿」，院子也就有了怡红院这个名字。','怡红公子 红香绿玉 怡红快绿 刘姥姥'],
+ ['bao',2,'蘅芜苑',8.5,36,23,'薛宝钗 莺儿','院前山石遮着房子，奇草仙藤一路攀上去。刘姥姥游园那天，贾母走进宝钗的屋子，才发现室内陈设清简得像雪洞一般。','蘅芷清芬 蘅芜君 蘅芜院 宝姐姐'],
+ ['dao',2,'稻香村',8,36,23,'李纨 贾兰','竹篱、茅舍和成畦的庄稼，让富贵人家的园子里有了一片田野。元春读了黛玉代宝玉作的《杏帘在望》，又把浣葛山庄改作稻香村。','稻香老农 浣葛山庄 杏帘在望'],
+ ['qiu',2,'秋爽斋',9.1,40,37,'贾探春 贾宝玉 李纨','探春一封花笺邀众人来结诗社。恰逢贾芸送来两盆白海棠，大家便以花为题，限韵作诗，海棠诗社就这样开张了。','晓翠堂 蕉下客 海棠诗社 刘姥姥'],
+ ['zi',2,'缀锦楼',13,34,23,'贾迎春 司棋','这里是迎春在园中的住处。楼倚着紫菱洲，临水一面留出看荷的地方。后来迎春出嫁，宝玉再来旧地，只见池边草木渐衰。','紫菱洲 菱洲'],
+ ['liao',2,'蓼风轩',7,29,23,'贾惜春 入画','众姊妹迁入大观园时，惜春分得蓼风轩。后来刘姥姥说想把园景带回家给人看，贾母便把画园子的差事交给了惜春。','藕榭 暖香坞 大观园图'],
+ ['ou',2,'藕香榭',7.9,32,38,'史湘云 薛宝钗 林黛玉','水榭四面开窗，左右曲廊通岸，背后还有竹桥。史湘云做东，宝钗帮着筹划，众人在桂花香里吃螃蟹、作菊花诗。','螃蟹宴 诗社'],
+ ['di',2,'滴翠亭',9.7,32,27,'薛宝钗 小红 坠儿','宝钗拿扇子追一双玉色蝴蝶，追到池中亭外，忽然听见小红和坠儿的私语。隔着一扇纸窗，扑蝶的闲趣变成了一场急智。','扑蝶 林红玉'],
+ ['cui',2,'栊翠庵',9.2,35,41,'妙玉 刘姥姥 贾母','贾母带刘姥姥到庵里吃茶。妙玉另把宝钗和黛玉拉到耳房喝体己茶，宝玉也跟进来。这一盏用的水，是多年前收的梅花雪。','梅花雪 拢翠庵'],
+ ['jia',2,'嘉荫堂',12,42,75,'贾母 邢夫人 王夫人','中秋的月亮升起来，月台上陈着瓜饼果品，斗香和烛火都点着。贾母先带众人拜月，再提议到山上赏月。','中秋 祭月'],
+ ['tu',2,'凸碧山庄',13,34,76,'贾母 林黛玉 史湘云','高处看月，山风送来远处的笛声。山坡下还有一处临水的小馆，和这里恰成一对，一高一低，一明一暗。','中秋 赏月'],
+ ['ao',2,'凹晶溪馆',9.4,34,76,'林黛玉 史湘云 妙玉','黛玉和湘云下山来到池边，临水联诗。白鹤忽然从暗处飞起，湘云得了「寒塘渡鹤影」，黛玉接出「冷月葬花魂」。','凹晶馆 联诗 中秋'],
+ ['tower',2,'大观楼',16,45,18,'贾元春 贾宝玉','元春省亲，遍览园中景物后给各处赐名，正楼定名为大观楼。站在楼前回望，牌坊、亭桥和园门在同一条线上。','省亲别墅 元妃省亲 正楼'],
+ ['palace',2,'顾恩思义殿',10,41,18,'贾元春 贾母 贾政','省亲别墅的正殿留到元春亲自题匾。她在这里受礼、赐宴、题诗。「顾恩思义」四字背后，既有君臣之礼，也有家人重逢之情。','元妃省亲 正殿']
+].map(([id,zone,name,h,size,ch,people,text,keys])=>({id,zone,name,h,size,ch,people:people.split(' '),text,keys}));
 const byId=Object.fromEntries(places.map(p=>[p.id,p]));
 const cn=n=>(n>=20?'一二三四五六七八九'[floor(n/10)-1]:'')+(n>=10?'十':'')+(n%10?'一二三四五六七八九'[n%10-1]:'');
 const chapter=n=>'第'+cn(n)+'回';
@@ -1456,17 +1729,23 @@ function updatePlay(){
  el.innerHTML=icon(state.playing?'pause':'play');setTitle(el,state.playing?'暂停导览':'自动导览')
 }
 
-const state={id:null,zone:-1,top:false,night:false,show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
-let scene=$('scene'),flat=false,software=false,render,W,H,cam,view,raf,move,timer,returnCam;
+const params=new URLSearchParams(location.search);
+const state={id:null,zone:-1,early:params.get('era')==='before',top:params.get('view')==='plan',night:false,show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
+let scene=$('scene'),flat=false,software=false,gl,render,W,H,cam,view,raf,move,timer,returnCam;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone=()=>W<=700&&H>570,compact=()=>W<=780||H<=570;
-const groups=[
- {name:'荣国府',x:-77,z:85,h:10,cx:-73,cz:50,sx:151,sz:120},
- {name:'宁国府',x:73,z:85,h:10,cx:73,cz:22,sx:158,sz:180},
- {name:'大观园',x:-43,z:-53,h:18,cx:-45,cz:-38,sx:211,sz:148}
-];
-const names=['xiao','yi','rongxi','main','bao','tian','matriarch','qin','dao','shrine','cui','qiu','feng','ou','wang','gate','jia','keqing','zi','tu','she','tower','ning','rong'];
-const ordered=[...new Set([...names,...places.map(p=>p.id)])].map(id=>byId[id]);
+const groups=[{name:'荣国府'},{name:'宁国府'},{name:'大观园'}];
+function updateGroups(){
+ for(const [j,x] of survey.axes.entries()){
+  const north=state.early?44:j===0?380:44;
+  Object.assign(groups[j],{x:X(x),z:Z(1462),h:8.8,cx:X(x),cz:Z((north+1480)/2),sx:132,sz:(1480-north)*survey.scale+10})
+ }
+ Object.assign(groups[2],{x:X(GX(575)),z:Z(GZ(564)),h:13,cx:X(466),cz:Z(162),sx:153,sz:186})
+}
+const names=['xiao','yi','rongxi','main','bao','tian','matriarch','hall','ninghall','qin','dao','shrine','cui','qiu','feng','ou','wang','gate','jia','keqing','zi','tu','she','tower','ning','rong'];
+const beforeNames=['rongxi','main','tian','matriarch','hall','ninghall','feng','shrine','pear','you','she','wang','flower','deng','xi','keqing','office'];
+function inOrder(list){return [...new Set([...list,...places.map(p=>p.id)])].map(id=>byId[id])}
+const lateList=inOrder(names),earlyList=inOrder(beforeNames);
 function makeMarkers(){
  function make(p,index){
   const el=document.createElement('button');p.el=el;
@@ -1477,6 +1756,76 @@ function makeMarkers(){
  }
  groups.forEach(make);places.forEach(p=>make(p,-1))
 }
+// Use the margins at full extent so labels don't cover the courtyards.
+// Leader endpoints stay on the same projected roof points when the aspect ratio changes.
+function marginLabels(v,seen){
+ if(W<660||state.panel||state.id||move||state.zone!==-1||abs(cam.x)+abs(cam.z)>.01)return false;
+ const base=panorama();
+ if(abs(base.a-cam.a)+abs(base.e-cam.e)+abs(base.span-cam.span)>.001)return false;
+ let edge=0;
+ for(const x of both)for(const z of both){
+  const [u]=project(v,[136*x,0,(halfDepth+12)*z]);
+  edge=max(edge,abs(u-W/2))
+ }
+ const space=W/2-edge;
+ if(space<(compact()?151:214))return false;
+ const early=state.early,plan=state.top,short=H<570;
+ const lists=short?
+  [early?['feng','matriarch','rongxi',0]:[2,'xiao','rongxi',0],['tian','main','ninghall',1]]:
+  early?[
+   ['pear','feng','matriarch','rongxi','flower','hall','she',0],
+   ['xi','tian','deng','main','you','shrine','keqing','ninghall',1]
+  ]:[
+   ['bao',2,'xiao','feng','matriarch','rongxi','hall',0],
+   ['xi','ao','tian','yi','main','shrine','keqing','ninghall',1]
+  ];
+ if(!short&&plan&&H>=810){
+  if(!early){lists[0].push('dao','qiu','flower');lists[1].push('cui','deng','you')}
+  else{lists[0].push('wang');lists[1].push('office')}
+ }
+ const top=short?73:113,end=H-(short?86:123);
+ const gap=min(short?42:57,(end-top)/(max(...lists.map(l=>l.length))-1));
+ for(const i of [0,1]){
+  const k=i===0?-1:1;
+  const items=lists[i].map(id=>{
+   const major=typeof id==='number',p=major?groups[id]:byId[id];
+   const [x,y]=project(v,[p.x,flat?0:p.h*.81,p.z]);
+   return {el:p.el,major,x,y}
+  }).sort((a,b)=>a.y-b.y||k*(b.x-a.x));
+  let lower=top;
+  for(const [index,{el,major,x,y}] of items.entries()){
+   const width=major?(compact()?86:102):compact()?79:94,height=major?(compact()?30:35):compact()?27:30;
+   const mid=clamp(y,lower,end-gap*(items.length-index-1));
+   lower=mid+gap;
+   const offset=plan?0:(H/2-mid)*.36;
+   const start=Math.round(W/2+k*(edge+clamp((space-164)*.45,16,95))+offset-k*edge*(plan?0:.24));
+   const l=i===0?start-width:start,t=Math.round(mid-height/2);
+   const a=Math.atan2(y-mid,x-start);
+   const style=el.style;
+   style.setProperty('--line',hypot(x-start,y-mid)+'px');
+   style.setProperty('--angle',a+'rad');
+   style.setProperty('--origin',i===0?'100%':'0%');
+   style.setProperty('--dot-x',x-l-1+'px');style.setProperty('--dot-y',y-t-1+'px');
+   style.width=width+'px';style.transform='translate3d('+l+'px,'+t+'px,0)';
+   el.hidden=false;el.classList.remove('active');el.classList.add('side');seen.add(el)
+  }
+ }
+ return true
+}
+function streetLabels(v,overview){
+ const el=$('streets');el.hidden=!state.show||!state.top||!overview;
+ if(el.hidden)return;
+ const items=[['后　街',594,rear-24],['宁 荣 街',594,1502],['私巷',594,1263],['仪　门',335,1215],['仪　门',855,1278]];
+ if(state.early)items.push(['东大院',335,319],['会芳园',647,297]);
+ else items.push(['会芳园',869,49]);
+ el.replaceChildren(...items.map(([text,x,y])=>{
+  const name=document.createElement('span'),[u,t]=project(v,[X(x),0,Z(y)]);
+  name.textContent=text;
+  name.style.left=u+'px';name.style.top=t+'px';
+  if(x===594&&y===1263||text==='会芳园')name.className='vertical';
+  return name
+ }))
+}
 function pinLayout(v){
  const seen=new Set(),rects=[],m=compact(),all=state.zone===-1,solo=state.id,clutter=state.panel||solo,shift=m?14:16;
  const leftLimit=clutter&&!phone()?(H<571?303:390):8;
@@ -1485,24 +1834,37 @@ function pinLayout(v){
   const el=p.el,[x,y,depth]=project(v,[p.x,flat?0:p.h,p.z]);
   if(depth>v.dist*.8)return;
   const height=major?(m?30:35):(m?27:30),width=major?(m?86:102):p.name.length*(m?13:14)+(m?17:23);
-  const l=Math.round(x-width/2),t=Math.round(y-height-shift),b=t+height;
+  let l=Math.round(x-width/2);
+  const t=Math.round(y-height-shift),b=t+height;
+  el.classList.remove('side');
+  if(major){
+   const a=project(v,[groups[0].x,groups[0].h,groups[0].z])[0],c=project(v,[groups[1].x,groups[1].h,groups[1].z])[0];
+   if(phone()&&b>H-268)l=min(l,W-62-width);
+   if(c>a&&p===groups[0])l=min(l,Math.round((a+c)*.5-width-6));
+   if(c>a&&p===groups[1])l=max(l,Math.round((a+c)*.5+6));
+   if(x<l+4||x>l+width-4)return;
+   el.style.setProperty('--stem',Math.round(x-l-1)+'px')
+  }
   const head=t<((l<230||l+width>W-(W>980?431:190))?(m?69:89):16);
   if(l<leftLimit||l+width>W-7||head||b>btm)return;
-  if(state.zone>=0&&t<(W>1160?78:111)&&abs(x-W/2)<130)return;
+  if(!clutter&&!(major&&H<570)&&t<(state.zone>=0?(W>1160?78:111):phone()?109:79)&&abs(x-W/2)<133)return;
   if(!phone()&&l+width>W-85&&b>H-351)return;
   if(phone()&&!clutter&&l+width>W-61&&b>H-268)return;
   if(rects.some(([a,b,c,d])=>l<c+(m?5:10)&&l+width>a-(m?5:10)&&t<d+(m?12:19)&&t+height>b-(m?12:19)))return;
   rects.push([l,t,l+width,b]);seen.add(el);
   el.hidden=false;el.style.width=width+'px';el.style.transform='translate3d('+l+'px,'+t+'px,0)';el.classList.toggle('active',important)
  }
- if(state.show){
+ const overview=state.show&&marginLabels(v,seen);
+ streetLabels(v,overview);
+ if(state.show&&!overview){
   if(solo){if(!state.lens)place(byId[solo],false,true)}
   else{
    let far=cam.span*W/H>(phone()?207:247)&&cam.span>158;
-   if(all&&far)groups.forEach(g=>place(g,true));
+   if(all&&far)groups.forEach((g,i)=>{if(!state.early||i!==2)place(g,true)});
+   const ordered=state.early?earlyList:lateList;
    for(let j=0;j<ordered.length;j++){
     let p=ordered[j];
-    if(!all&&p.zone!==state.zone)continue;
+    if(!p.present||!all&&p.zone!==state.zone)continue;
     if(all&&far){
      if(j>=(phone()?9:W<950?9:state.top?19:13))continue;
      if(p.id==='tower'||p.id==='ning'||p.id==='rong')continue
@@ -1515,16 +1877,32 @@ function pinLayout(v){
  $('needle').setAttribute('transform','rotate('+(Math.atan2(sin(cam.a),cos(cam.a)*sin(cam.e))*180/PI)+' 24 24)');
  $('plus').disabled=cam.span<=minSpan()+.01;$('minus').disabled=cam.span>=maxSpan()-.01
 }
-const minSpan=()=>max(13,12*H/W),maxSpan=()=>max(358,497*H/W);
+const minSpan=()=>max(13,12*H/W),maxSpan=()=>max(830,550*H/W);
+// Fit the projected board to the viewport. Use one scale factor for both axes,
+// including on narrow phones, and keep space for period and camera controls.
+function fit(cx,cz,w,d,a,e){
+ const top=H<=570?61:phone()?116:W<620?116:84,bottom=compact()?77:96,side=compact()?9:26;
+ const p={x:cx,z:cz,y:3.5,a,e,span:d,dx:0,dy:0};
+ for(let n=0;n<4;n++){
+  const v=cameraBasis(p,W,H);
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  for(const x of both)for(const z of both)for(const y of [-3,8]){
+   const [u,f]=project(v,[cx+x*w*.5,y,cz+z*d*.5]);
+   l=min(l,u);r=max(r,u);t=min(t,f);b=max(b,f)
+  }
+  if(n===3){
+   p.dx=(W-l-r)*.5;p.dy=(H+top-bottom-t-b)*.5
+  }else p.span=clamp(p.span*max((r-l)/max(130,W-side*2),(b-t)/max(H*.54,H-top-bottom)),minSpan(),maxSpan())
+ }
+ return p
+}
 function panorama(){
- let top=state.top||flat,q=H/W;
- let a=top?0:phone()?.302:.217,e=top?PI/2:phone()?1.01:.784;
- let span=top?max(267,330*q):max(226,(phone()?233+max(0,353-W)*.45:347)*q);
- return {x:phone()&&!top?-17:0,z:top?0:9,y:3.5,a,e,span,dx:0,dy:top?2:-4+(phone()?clamp(H*.5-W*.32-277,-H*.11,0):0)}
+ const top=state.top||flat,portrait=W/H<.84;
+ return fit(0,0,272,halfDepth*2+24,top?0:portrait?.055:.32,top?PI/2:portrait?1.12:.85)
 }
 function district(j){
  const p=groups[j],up=flat||state.top;
- return {x:p.cx,z:p.cz+3,y:3.6,a:up?0:j===1?-.13:.1,e:up?PI/2:j===2?.86:.93,span:max(p.sz*(up?1.16:1.04),p.sx*H/W*1.08),dx:0,dy:2}
+ return fit(p.cx,p.cz,p.sx,p.sz,up?0:j===1?-.13:.1,up?PI/2:j===2?.86:.93)
 }
 function focusPose(p){
  const box=$('detail'),dx=phone()?0:(box.offsetWidth+18)*.5,dy=phone()?-box.offsetHeight*.5-17:0;
@@ -1537,6 +1915,9 @@ function updateButtons(){
  document.body.classList.toggle('busy',!!(state.id||state.panel));
  press($('top'),!state.id&&state.top);press($('world'),!state.id&&!state.top);
  press($('directory'),state.panel==='catalog');press($('journeys'),!!state.route||state.panel==='routes');
+ $('eras').hidden=state.zone>=0||!!state.id||!!state.panel;
+ press($('before'),state.early);press($('after'),!state.early);
+ $('tips').textContent=state.top&&state.zone<0?'总面宽 ∶ 进深　1 ∶ '+(2*halfDepth/(X(survey.east)-X(survey.west))).toFixed(2):state.top?'拖动平移　滚轮缩放':'拖动旋转　右键平移　滚轮缩放';
  $('scope').hidden=state.zone<0||!!state.id||!!state.panel;
  if(state.zone>=0)$('up').querySelector('span').textContent=zones[state.zone]+' · 返回全图';
  $('panel').hidden=!state.panel;$('catalog').hidden=state.panel!=='catalog';$('routes').hidden=state.panel!=='routes';
@@ -1577,10 +1958,23 @@ function clearSelection(){
  stopAuto();state.route=null;state.id=null;state.panel='';state.fromList=false;state.lens=0;
  if(location.hash.startsWith('#place='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
+function syncUrl(){
+ const u=new URL(location.href);
+ if(state.early)u.searchParams.set('era','before');else u.searchParams.delete('era');
+ if(state.top)u.searchParams.set('view','plan');else u.searchParams.delete('view');
+ if(u.href!==location.href)try{history.replaceState(null,'',u)}catch{}
+}
+function switchEra(early,auto=false){
+ if(early===state.early)return;
+ clearSelection();state.early=early;state.zone=-1;returnCam=null;
+ mountWorld();updateButtons();syncUrl();flyTo(panorama(),0);
+ if(auto)toast('已切换至建园后')
+}
 function home(top=false){
- clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();flyTo(panorama())
+ clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();syncUrl();flyTo(panorama())
 }
 function openZone(j){
+ if(j===2)switchEra(false,true);
  clearSelection();state.zone=j;returnCam=null;state.show=true;labelsButton();updateButtons();flyTo(district(j))
 }
 function closeView(){
@@ -1601,6 +1995,7 @@ function drawer(which,search=false,q='',back=false){
 }
 function go(id,route=null,i=0,auto=false){
  const fromList=state.panel==='catalog'||state.fromList;
+ if(!byId[id].present)switchEra(false,true);
  if(!state.panel&&!state.id)returnCam={...(move?move.to:cam)};
  stopAuto();
  Object.assign(state,{id,route,step:i,lens:0,panel:'',playing:auto,fromList});
@@ -1639,7 +2034,7 @@ function manual(){stopAuto();move=null}
 function pan(x,y){
  let v=cameraBasis(cam,W,H),s=x/v.scale,t=y/v.scale/max(.34,sin(cam.e));
  cam.x=clamp(cam.x-s*cos(cam.a)-t*sin(cam.a),-145,145);
- cam.z=clamp(cam.z+s*sin(cam.a)-t*cos(cam.a),-98,98)
+ cam.z=clamp(cam.z+s*sin(cam.a)-t*cos(cam.a),-halfDepth-6,halfDepth+6)
 }
 function zoom(k,x,y){
  manual();
@@ -1651,7 +2046,7 @@ function pickAt(x,y){
  if(state.panel){closeView();return}
  let best=1,id;
  for(let p of places){
-  if(state.id===p.id||state.zone>=0&&!state.id&&p.zone!==state.zone)continue;
+  if(!p.present||state.id===p.id||state.zone>=0&&!state.id&&p.zone!==state.zone)continue;
   const [u,v,d,k]=project(view,[p.x,flat?0:p.h*.58,p.z]);
   if(k<0||d>view.dist*.85)continue;
   const score=hypot((u-x)/max(12,p.size*.23*k),(v-y)/max(10,p.size*.17*k));
@@ -1661,7 +2056,9 @@ function pickAt(x,y){
 }
 const touches=new Map();
 function bindEvents(){
- $('home').onclick=$('reset').onclick=$('world').onclick=$('up').onclick=()=>home();
+ $('home').onclick=$('reset').onclick=$('world').onclick=()=>home();
+ $('up').onclick=()=>home(state.top);
+ $('before').onclick=()=>switchEra(true);$('after').onclick=()=>switchEra(false);
  $('top').onclick=()=>home(true);
  $('north').onclick=()=>{manual();flyTo({...cam,a:0},410)};
  $('search').onclick=()=>drawer('catalog',true);
@@ -1744,25 +2141,36 @@ function bindEvents(){
   }
  })
 }
-function boot(){
- buildWorld();
- try{
-  const gl=scene.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
-  if(!gl)throw Error('WebGL2 unavailable');
-  render=createRenderer(scene,gl);
-  scene.addEventListener('webglcontextlost',e=>{e.preventDefault();stopAuto();toast('正在恢复三维视图…')});
-  scene.addEventListener('webglcontextrestored',()=>location.reload(),{once:true})
- }catch(e){
-  const replacement=scene.cloneNode(false);scene.replaceWith(replacement);scene=replacement;
-  try{render=softwareRenderer(scene);software=true}
+function mountWorld(){
+ render?.dispose?.();render=null;
+ buildWorld();updateGroups();
+ if(gl){
+  try{render=createRenderer(scene,gl)}
   catch(err){
-   console.warn(err.message);flat=state.top=true;render=planRenderer(scene);
-   $('world').hidden=true;$('north').hidden=true;$('tips').textContent='拖动平移　滚轮缩放';toast('已切换为俯视图')
+   console.warn(err.message);
+   const replacement=scene.cloneNode(false);scene.replaceWith(replacement);scene=replacement;gl=null
   }
  }
- data=bits=null;ground.canvas.width=signs.canvas.width=1;
+ if(!gl){
+  if(!flat)try{render=softwareRenderer(scene);software=true}
+  catch(err){
+   console.warn(err.message);flat=state.top=true;software=false;
+   $('world').hidden=true;$('north').hidden=true;$('tips').textContent='拖动平移　滚轮缩放';toast('已切换为俯视图')
+  }
+  if(flat)render=planRenderer(scene)
+ }
+ data=bits=null;ground.canvas.width=signs.canvas.width=1
+}
+function boot(){
+ const id=location.hash.startsWith('#place=')?location.hash.slice(7):'';
+ if(byId[id]?.zone===2)state.early=false;
+ building=frameObject(building);wing=frameObject(wing);gallery=frameObject(gallery,3.2);tree=frameObject(tree,3);
+ gl=scene.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+ mountWorld();syncUrl();
+ scene.addEventListener('webglcontextlost',e=>{e.preventDefault();stopAuto();toast('正在恢复三维视图…')});
+ scene.addEventListener('webglcontextrestored',()=>location.reload(),{once:true});
  makeMarkers();listRoutes();bindEvents();updateButtons();resize();
- const id=location.hash.slice(7);if(location.hash.startsWith('#place=')&&Object.hasOwn(byId,id))go(id);
+ if(Object.hasOwn(byId,id))go(id);
  requestAnimationFrame(()=>{$('loading').hidden=true})
 }
 try{boot()}catch(err){$('loading').textContent='地图暂时无法加载，请刷新页面或使用新版浏览器。';console.error(err)}

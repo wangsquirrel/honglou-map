@@ -2,7 +2,34 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),{join}=require('node:path');
 const source=readFileSync(join(__dirname,'../src/atlas.js'),'utf8');
-const {places,tours,byId}=new Function(source+'\nreturn {places,tours,byId}')();
+const layout=readFileSync(join(__dirname,'../src/layout.js'),'utf8');
+const {places,tours,byId,measure,X,Z,GX,GZ}=new Function(source+'\n'+layout+`
+return {places,tours,byId,X,Z,GX,GZ,measure(before){
+ positionSites(before);
+ return {depth:halfDepth*2,width:X(survey.east)-X(survey.west),lane:X(survey.eastLane)-X(survey.westLane)}
+}}`)();
+for(const before of [true,false]){
+ const {depth,width,lane}=measure(before);
+ assert.equal((depth/width).toFixed(2),before?'1.42':'1.76');
+ assert.equal(lane/width,30/1011);
+ assert.equal(places.filter(p=>p.present).length,before?20:38);
+ for(const p of places.filter(p=>p.present)){
+  assert(Math.abs(p.x)<=width/2&&Math.abs(p.z)<=depth/2,p.name+' outside survey')
+ }
+ for(const id of ['rong','hall','rongxi'])assert.equal(byId[id].x,X(335));
+ for(const id of ['ning','main','ninghall'])assert.equal(byId[id].x,X(855));
+ assert.equal(byId.rong.z,byId.ning.z);assert.equal(byId.rong.z,Z(1462));
+ assert.equal((byId.rong.z-byId.hall.z)/depth,492/(before?1436:1782));
+ assert.equal((byId.ning.z-byId.ninghall.z)/depth,354/(before?1436:1782));
+ assert(byId.matriarch.x<byId.rongxi.x&&byId.rongxi.x<byId.wang.x);
+ assert(byId.shrine.x<byId.main.x&&byId.main.x<byId.you.x);
+ if(!before){
+  assert.equal(GX(940)-GX(210),GZ(1021)-GZ(291));
+  assert(byId.yi.z>Z(380)&&byId.yi.x>X(579)&&byId.xiao.z<Z(380));
+  assert(byId.pear.z<Z(44)&&byId.xi.z<Z(44))
+ }
+}
+console.log('Proportions, axes and both sets of landmarks passed');
 assert.equal(places.length,38);assert.equal(Object.keys(byId).length,places.length);
 for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id=>assert(byId[id]))}
 (async()=>{
@@ -19,6 +46,33 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   await p.goto(url);await p.locator('#loading').waitFor({state:'hidden'});
   assert.equal(await p.locator('.pin.major:visible').count(),3);
   assert(await p.locator('#world').isVisible());
+  await click('#top');await click('#before');
+  await p.waitForSelector('.major[data-zone="2"]',{state:'hidden'});
+  assert.equal(await p.locator('.major:visible').count(),2);
+  assert.equal(await p.locator('#before').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('#top').getAttribute('aria-pressed'),'true');
+  assert.equal(new URL(p.url()).searchParams.get('era'),'before');
+  assert.equal(new URL(p.url()).searchParams.get('view'),'plan');
+  assert.match(await p.locator('#tips').innerText(),/1.42/);
+  assert.equal(await p.locator('.pin[data-place="xiao"]:visible').count(),0);
+  assert(await p.locator('#streets').isVisible());
+  // Check screen-space ratios with the actual roof dots, not just the input grid.
+  const anchors=async()=>p.evaluate(()=>['[data-zone="0"]','[data-zone="1"]','[data-place="hall"]','[data-place="ninghall"]'].map(sel=>{
+   const el=document.querySelector('.pin.side'+sel),box=el.getBoundingClientRect(),dot=getComputedStyle(el,'::after');
+   return [box.x+parseFloat(dot.left)+1,box.y+parseFloat(dot.top)+1]
+  }));
+  for(const era of ['before','after']){
+   if(era==='after'){await click('#after');await p.waitForSelector('.major[data-zone="2"]');assert.match(await p.locator('#tips').innerText(),/1.76/)}
+   const [rong,ning,hall,ninghall]=await anchors();
+   const scale=(ning[0]-rong[0])/520;
+   assert(Math.abs(rong[1]-ning[1])<.01);
+   assert(Math.abs(hall[0]-rong[0])<.01);
+   assert(Math.abs(ninghall[0]-ning[0])<.01);
+   assert(Math.abs(rong[1]-hall[1]-492*scale)<.1);
+   assert(Math.abs(ning[1]-ninghall[1]-354*scale)<.1)
+  }
+  await click('#world');
+  console.log('Switching periods and north-up map projection passed');
   await click('#labels');await p.waitForSelector('.pin:visible',{state:'hidden'});await click('#labels');
   await click('#search');assert.equal(await p.locator('.entry').count(),38);
   for(let [person,place] of [['黛玉','潇湘馆'],['宝玉','怡红院'],['宝钗','蘅芜苑'],['王熙凤','凤姐院']]){
@@ -61,11 +115,20 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   const q=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   q.on('pageerror',e=>errors.push(e.message));
   await q.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl2'?null:original.call(this,name,...args)}});
-  await q.goto(url);await q.waitForSelector('#loading',{state:'hidden'});
+  await q.goto(url+'?era=before&view=plan');await q.waitForSelector('#loading',{state:'hidden'});
+  assert.equal(await q.locator('#before').getAttribute('aria-pressed'),'true');
+  assert.equal(await q.locator('#top').getAttribute('aria-pressed'),'true');
+  assert.equal(await q.locator('.major:visible').count(),2);
   assert(await q.locator('#world').isVisible());await q.locator('#directory').tap();
   await q.fill('#filter','宝钗');await q.locator('.entry b').first().tap();
   assert.equal(await q.locator('#detail h2').innerText(),'蘅芜苑');
+  assert.equal(new URL(q.url()).searchParams.has('era'),false);
+  assert.equal(await q.locator('#after').getAttribute('aria-pressed'),'true');
   if(process.env.CAPTURE)await q.screenshot({path:process.env.CAPTURE});
+  await q.locator('#detail .closer').tap();await q.locator('#reset').tap();await q.locator('#before').tap();await q.locator('#after').tap();
+  const beforeDrag=await q.locator('#needle').getAttribute('transform');
+  await q.mouse.move(90,375);await q.mouse.down();await q.mouse.move(171,389);await q.mouse.up();
+  await q.waitForFunction(v=>document.querySelector('#needle').getAttribute('transform')!==v,beforeDrag);
   console.log('Deep links, touch and no-WebGL fallback passed');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
