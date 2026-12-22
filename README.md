@@ -42,7 +42,9 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
 
 编辑 `src/` 中的文件，运行 `python3 build.py` 重新生成 `docs/index.html`。构建只依赖 Python 3 标准库。请将修改后的源文件和更新后的网页一起提交。
 
-GitHub Pages 的发布源选 **Deploy from a branch**，使用 `main` 分支的 `/docs` 目录。文件 `docs/.nojekyll` 使网页按静态文件原样发布。站点无需单独的个人主页仓库。其他静态托管服务也可直接部署 `docs/` 目录。
+[线上地图](https://wangsquirrel.github.io/honglou-map/) 使用 GitHub Pages 的 **Deploy from a branch** 模式。源码保存在 `main` 分支，发布源是 `gh-pages` 分支的根目录。更新时，先把源码和构建结果提交到 `main`，再把同一版本的 `docs/index.html` 和 `docs/.nojekyll` 放到 `gh-pages` 根目录并推送。只更新 `main` 不会触发线上发布。可以到 [Actions](https://github.com/wangsquirrel/honglou-map/actions) 查看部署进度。
+
+这是一个独立的项目站点，无需创建个人主页仓库。其他静态托管服务也可直接部署 `docs/` 目录。
 
 | 文件 | 内容 |
 | --- | --- |
