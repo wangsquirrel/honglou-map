@@ -12,7 +12,7 @@
 <body>
 <canvas id="wash" aria-hidden="true"></canvas>
 <main id="stage" aria-label="红楼梦三维导览">
-<canvas id="scene" tabindex="0" aria-label="荣国府、宁国府与大观园地图，可用方向键移动，按加减号缩放，按斜线搜索。"></canvas>
+<canvas id="scene" tabindex="0" aria-label="荣国府、宁国府与大观园地图。拖动平移，右键拖动旋转，双击空地靠近。可用方向键移动，加减号缩放，斜线搜索。"></canvas>
 <div id="streets" aria-hidden="true" hidden></div><div id="pins"></div><div id="mist"></div>
 </main>
 <header>
@@ -46,7 +46,7 @@
 <div class="paper zoom"><button id="plus" class="round" title="放大" aria-label="放大"><i data-i="plus"></i></button><div></div><button id="minus" class="round" title="缩小" aria-label="缩小"><i data-i="minus"></i></button></div>
 <button id="reset" class="paper round" title="回到全景" aria-label="回到全景"><i data-i="reset"></i></button>
 </aside>
-<footer><div id="tips">拖动旋转　右键平移　滚轮缩放</div><button id="sources"><i data-i="book"></i>文学复原示意 · 图源说明</button></footer>
+<footer><div id="tips">左键平移　右键旋转　滚轮推进</div><button id="sources"><i data-i="book"></i>文学复原示意 · 图源说明</button></footer>
 <nav id="dock" aria-label="视角与导览">
 <button data-mode="world" id="world" aria-pressed="true"><i data-i="cube"></i><span>全景</span></button>
 <button data-mode="top" id="top" aria-pressed="false"><i data-i="layers"></i><span>俯视</span></button>
@@ -72,7 +72,10 @@
  <div class="line"><h2>关于红楼漫游</h2><button class="round" id="closeAbout" aria-label="关闭说明"><i data-i="x"></i></button></div>
  <p>这是一幅可以转动的《红楼梦》文学地图。点深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
  <h3>怎样游览</h3>
- <p>拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放。手机上单指旋转，双指平移或缩放。俯视时单指也能平移。按 / 搜索，Esc 返回，导览中按左右方向键切换站点。</p>
+ <p><b>电脑</b>　左键拖动平移。把鼠标放在想去的地方，向前滚动滚轮就能靠近，向后滚动拉远。按住右键或 Shift 加左键，左右拖动旋转，上下拖动调整俯仰。</p>
+ <p><b>手机</b>　单指拖动平移。双指张开靠近，捏合拉远。转动双指可旋转地图，双指一起上下滑动可调整俯仰。</p>
+ <p><b>快速靠近</b>　双击或连点两下院子、道路等空地，镜头会移到那里。全景下越靠近，视线越低。选「俯视」可固定正北方向，从上方看院落格局。</p>
+ <p>按 / 搜索，Esc 返回。用方向键平移，加减号缩放。导览中用左右方向键切换站点。</p>
  <h3>布局依据</h3>
  <p>选「俯视」可看正北向等比例平面。以宁荣街一侧两府外墙的总面宽为 1，至后街的进深在建园前约为 1.42，建园后约为 1.76。建园前，私巷从宁荣街直通后街。建园后，两府向北拓展，大观园跨过私巷，怡红院往东南伸出。名录和导览收录两个时期的地点，进入大观园时自动切换到建园后。</p>
  <ul>

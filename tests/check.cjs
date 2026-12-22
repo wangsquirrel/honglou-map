@@ -88,10 +88,29 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   assert.equal(await p.locator('.entry b').innerText(),'潇湘馆');await click('.entry .save');assert.equal(await p.locator('.entry').count(),0);
   await click('#reset');await click('#info');assert(await p.locator('#about').isVisible());await p.keyboard.press('Escape');
   await click('#top');await click('[data-zone="1"]');assert.match(await p.locator('#up').innerText(),/宁国府/);await click('#world');
-  const angle=()=>p.locator('#needle').getAttribute('transform');const start=await angle();
-  await p.mouse.move(420,401);await p.mouse.down();await p.mouse.move(498,412,{steps:3});await p.mouse.up();
+  const angle=async page=>{
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+   return page.locator('#needle').getAttribute('transform')
+  };
+  const drag=async(button,x,y,dx,dy)=>{
+   await p.mouse.move(x,y);await p.mouse.down({button});
+   await p.mouse.move(x+dx,y+dy,{steps:3});await p.mouse.up({button})
+  };
+  const start=await angle(p);
+  await drag('left',420,401,78,11);
+  assert.equal(await angle(p),start,'left drag must preserve orientation');
+  assert.equal(await p.locator('.pin.side:visible').count(),0,'drag left full extent');
+  await drag('right',480,380,81,36);
+  assert.notEqual(await angle(p),start,'right drag must orbit');
+  assert.equal(await p.locator('#detail').isVisible(),false);
+  await click('#north');assert.equal(await angle(p),'rotate(0 24 24)');
+  await click('#world');await p.mouse.move(550,305);await p.mouse.wheel(0,-240);
   await p.waitForFunction(s=>document.querySelector('#needle').getAttribute('transform')!==s,start);
-  await click('#north');await p.mouse.wheel(0,100);await click('#plus');await click('#minus');
+  await click('#plus');await click('#minus');await click('#top');
+  await drag('right',500,275,10,38);await p.mouse.wheel(0,-100);
+  assert.equal(await angle(p),'rotate(0 24 24)','plan must stay north-up');
+  await click('#world');
+  console.log('Pan, orbit, zoom and north lock passed');
   await click('#day');assert(await p.locator('body.night').isVisible());await click('#day');
   console.log('Desktop passed');
   for(let i=0;i<tours.length;i++){
@@ -126,9 +145,40 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   assert.equal(await q.locator('#after').getAttribute('aria-pressed'),'true');
   if(process.env.CAPTURE)await q.screenshot({path:process.env.CAPTURE});
   await q.locator('#detail .closer').tap();await q.locator('#reset').tap();await q.locator('#before').tap();await q.locator('#after').tap();
-  const beforeDrag=await q.locator('#needle').getAttribute('transform');
-  await q.mouse.move(90,375);await q.mouse.down();await q.mouse.move(171,389);await q.mouse.up();
-  await q.waitForFunction(v=>document.querySelector('#needle').getAttribute('transform')!==v,beforeDrag);
+  const beforeDrag=await angle(q);
+  const client=await q.context().newCDPSession(q);
+  const touch=(type,points=[])=>client.send('Input.dispatchTouchEvent',{
+   type,touchPoints:points.map(([x,y],i)=>({x,y,id:i+1}))
+  });
+  const swipe=async(from,to)=>{
+   await touch('touchStart',from);
+   for(const k of [.25,.5,.75,1])await touch('touchMove',from.map(([x,y],j)=>[x+(to[j][0]-x)*k,y+(to[j][1]-y)*k]));
+   await touch('touchEnd');
+   await q.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))
+  };
+  const pin=q.locator('.pin[data-zone="0"]');
+  const old=await pin.boundingBox();
+  await swipe([[95,360]],[[136,396]]);
+  assert.equal(await angle(q),beforeDrag);
+  assert((await pin.boundingBox()).x>old.x+30,'one-finger pan');
+  await swipe([[88,392],[273,392]],[[88,322],[273,322]]);
+  const tilted=await angle(q);
+  assert.notEqual(tilted,beforeDrag,'parallel two-finger tilt');
+  await swipe([[90,400],[270,400]],[[108,346],[252,454]]);
+  const turned=await angle(q);
+  assert.notEqual(turned,tilted,'two-finger twist');
+  await swipe([[147,405],[243,405]],[[40,405],[350,405]]);
+  assert.equal(await q.locator('.pin.major:visible').count(),0,'pinch past overview');
+  assert.equal(await q.locator('#detail').isVisible(),false,'gestures must not open a place');
+  await q.locator('#top').tap();
+  await swipe([[90,400],[270,400]],[[108,346],[252,454]]);
+  assert.equal(await angle(q),'rotate(0 24 24)');
+  await q.locator('#world').tap();await q.locator('#labels').tap();
+  // A patch of open paving between the front gate and the ceremonial gate.
+  await q.touchscreen.tap(105,629);await q.touchscreen.tap(105,629);
+  assert.notEqual(await angle(q),beforeDrag,'double tap approaches open ground');
+  assert.equal(await q.locator('#detail').isVisible(),false);
+  console.log('Pinch, twist, tilt and double tap passed');
   console.log('Deep links, touch and no-WebGL fallback passed');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
