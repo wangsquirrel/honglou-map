@@ -23,9 +23,9 @@ function resetMesh(){
 let nSign=0;
 function plaque(name){
  const id=nSign++,u=id%4*256,v=floor(id/4)*64,s=signs;
- s.fillStyle='#132d30';s.fillRect(u,v,256,64);
- s.lineWidth=2;s.strokeStyle='#e7b765';s.strokeRect(u+4,v+4,248,56);
- s.font='bold 43px "Songti SC","Noto Serif CJK SC",SimSun,serif';s.fillStyle='#ffe3a0';
+ s.fillStyle=name==='荣禧堂'?'#263334':'#39271c';s.fillRect(u,v,256,64);
+ s.lineWidth=2;s.strokeStyle='#ce9955';s.strokeRect(u+4,v+4,248,56);
+ s.font='bold 43px "Songti SC","Noto Serif CJK SC",SimSun,serif';s.fillStyle='#ffd68b';
  s.textBaseline='middle';s.textAlign='center';
  [...name].reverse().forEach((t,i)=>s.fillText(t,u+128+(i-(name.length-1)*.5)*(name.length===5?45:52),v+30));
  return 10+id;
@@ -112,12 +112,13 @@ out vec3 P,N,C,S;
 out vec2 uv;
 flat out int M;
 void main(){
+ M=int(paint.w*255.+.5); uv=st;
  vec3 shadows=vec3(dot(xyz,R)/${shadowSpan/2}.,dot(xyz,U)/${shadowSpan/2}.,-dot(xyz,sun)/210.);
  if(baking){gl_Position=vec4(shadows,1.);return;}
  vec3 q=xyz-center;
  float z=dot(n,q),w=1.-z/distanceToEye;
  gl_Position=vec4(vec2(dot(r,q),dot(u,q))*screen.xy+screen.zw*w,-z/620.,w);
- S=shadows*.5+.5; P=xyz; N=normal; C=paint.rgb; M=int(paint.w*255.+.5); uv=st;
+ S=shadows*.5+.5; P=xyz; N=normal; C=paint.rgb;
 }`;
 const fragmentSource=`#version 300 es
 precision highp float;
@@ -126,7 +127,7 @@ in vec3 P,N,C,S;
 in vec2 uv;
 flat in int M;
 uniform sampler2DShadow shadows;
-uniform sampler2D earth,signs;
+uniform sampler2D earth,signs,pigment;
 uniform float night,texel;
 uniform vec3 sun,n;
 uniform bool baking;
@@ -135,12 +136,20 @@ float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3
 float lines(float v,float width){
  float d=max(.001,fwidth(v));return (1.-smoothstep(width-d*.5,width+d*.5,abs(fract(v)-.5)))*(1.-smoothstep(.38,1.,d));
 }
+vec4 brush(int slot,vec2 p){
+ vec2 tile=vec2(float(slot%4),float(slot/4));
+ return textureGrad(pigment,(tile+.01+.98*fract(p))*.25,dFdx(p)*.245,dFdy(p)*.245);
+}
 void main(){
+ vec4 leaves=vec4(0.);
+ if(M>=80){
+  leaves=brush(M-76,uv);
+  if(leaves.a<.21)discard;
+ }
  if(baking){result=vec4(1.);return;}
  vec3 a=normalize(N);
  if(dot(a,n)<0.)a=-a;
  float lambert=max(dot(a,sun),0.);
- // Bias covers the filter footprint on the wider shadow map, including at a grazing angle.
  float slope=min(1.7,sqrt(max(0.,1.-lambert*lambert))/max(lambert,.001));
  vec3 t=S;t.z-=.00008+texel*(.1+2.18*slope);
  vec2 b=texel*vec2(.76,.35);
@@ -150,49 +159,72 @@ void main(){
  float grain=hash(gl_FragCoord.xy)-.5;
  if(M==1){
   color=texture(earth,P.xz/vec2(${texWidth/texScale}.,${texHeight/texScale}.)+.5).rgb;
+  glow=vec3(.018,.034,.046);
  }else if(M==2){
-  float t=uv.x*19.;
-  float stripe=lines(t,.14),thin=lines(t+.24,.055);
-  color*=1.+.24*stripe-.17*thin-.13*lines(uv.y*10.,.028);
-  color*=.98+.095*sin(P.y*1.65)+.06*grain;
+  color*=brush(0,uv*16.).rgb;
  }else if(M==3){
-  float crossbar=max(lines(uv.x*5.,.078),lines(uv.y*6.,.076));
-  crossbar=max(crossbar,step(.39,abs(uv.y-.5)));
-  color=mix(C,vec3(.39,.15,.083),crossbar);
-  glow=vec3(1.,.62,.19)*(.85-.68*crossbar);
+  color=brush(1,uv).rgb;
+  glow=vec3(1.,.64,.27)*max(0.,color.r-.31)*1.24;
  }else if(M==4){
-  glow=vec3(1.,.24,.04)*1.2;
+  glow=vec3(1.,.35,.09);
  }else if(M==5){
-  color*=1.+grain*.14;
-  light=.1+.76*light;
+  color*=brush(13,uv).rgb*(1.05+grain*.12);
  }else if(M==6){
   float t=P.y*2.25;
-  color*=1.-.15*max(lines(t,.045),lines((P.x+P.z)*.91+floor(t)*.5,.028));
+  color*=1.-.14*max(lines(t,.045),lines((P.x+P.z)*.91+floor(t)*.5,.028));
  }else if(M==7){
-  float v=P.x*1.24+P.z*1.73;
-  color*=1.-.15*lines(v,.065);
+  color*=1.-.24*lines((P.x+P.z)*2.,.08);
+ }else if(M==8||M==9){
+  color=brush(M-6,uv*vec2(M==8?7.:1.,1.)).rgb;
+ }else if(M>=80){
+  // The transparent leaf cells are filtered with premultiplied alpha.
+  color=leaves.rgb/leaves.a;
  }else if(M>=10){
   vec2 tile=vec2(float((M-10)%4),float((M-10)/4));
   color=texture(signs,(tile+vec2(uv.x,1.-uv.y))/vec2(4.,16.)).rgb;
   glow=color*.8;
  }
- vec3 tintDay=vec3(.63,.69,.76)+a.y*.035+vec3(.55,.475,.34)*light;
- vec3 day=color*tintDay;
- vec3 evening=color*(vec3(.22,.31,.45)+vec3(.44,.37,.37)*light)+glow;
- if(M==1)evening+=vec3(.018,.034,.046);
- vec3 finalColor=mix(day,evening,night);
- result=vec4(finalColor+grain*.019,1.);
+ vec3 day=mix(color*(.858+a.y*.035+.172*light),vec3(.94,.78,.54),.085);
+ vec3 evening=color*(vec3(.27,.34,.46)+vec3(.27,.245,.23)*light)+glow;
+ result=vec4(mix(day,evening,night)+grain*.044,M>=80?.6:1.);
 }`;
-function createRenderer(canvas,gl){
- const program=gl.createProgram(),textures=[];
- for(const [source,type] of [[vertexSource,gl.VERTEX_SHADER],[fragmentSource,gl.FRAGMENT_SHADER]]){
+// A narrow line belongs to the object in front. A second difference of
+// projected depth follows steps, ridges and silhouettes, ignoring flat slopes.
+const inkVertex=`#version 300 es
+void main(){
+ gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
+}`;
+const inkFragment=`#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D paper,relief;
+uniform float strength;
+out vec4 result;
+void main(){
+ ivec2 p=ivec2(gl_FragCoord.xy),end=textureSize(relief,0)-1;
+ vec4 c=texelFetch(paper,p,0);
+ if(c.a==0.){result=c;return;}
+ float d=texelFetch(relief,p,0).r;
+ ivec2 x=ivec2(1,0),y=ivec2(0,1);
+ float a=texelFetch(relief,max(p-x,ivec2(0)),0).r+texelFetch(relief,min(p+x,end),0).r;
+ float b=texelFetch(relief,max(p-y,ivec2(0)),0).r+texelFetch(relief,min(p+y,end),0).r;
+ float edge=smoothstep(.04,.36,(max(a,b)*.5-d)*1240.);
+ result=vec4(mix(c.rgb,min(c.rgb,vec3(.205,.128,.091)),edge*strength*(c.a<.8?.13:1.)),1.);
+}`;
+function shaderProgram(gl,vert,frag){
+ const program=gl.createProgram();
+ for(const [source,type] of [[vert,gl.VERTEX_SHADER],[frag,gl.FRAGMENT_SHADER]]){
   const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);
   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
   gl.attachShader(program,sh);gl.deleteShader(sh)
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ return program
+}
+function createRenderer(canvas,gl){
+ const program=shaderProgram(gl,vertexSource,fragmentSource),textures=[];
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- const U={};for(const key of 'r u n center sun R U screen distanceToEye baking shadows earth signs night texel'.split(' '))U[key]=gl.getUniformLocation(program,key);
+ const U={};for(const key of 'r u n center sun R U screen distanceToEye baking shadows earth signs pigment night texel'.split(' '))U[key]=gl.getUniformLocation(program,key);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count*STRIDE),gl.STATIC_DRAW);
  for(const [i,size,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.UNSIGNED_BYTE,12],[2,3,gl.BYTE,16],[3,2,gl.UNSIGNED_SHORT,20]]){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,i!==0,24,offset)
@@ -203,10 +235,16 @@ function createRenderer(canvas,gl){
   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
   gl.uniform1i(U[name],i);return t
  }
- for(const [i,id,src] of [[1,'earth',ground],[2,'signs',signs]]){
-  tex(i,id);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src.canvas);gl.generateMipmap(gl.TEXTURE_2D);
+ for(const [i,id,src] of [[1,'earth',ground],[2,'signs',signs],[3,'pigment',pigments]]){
+  tex(i,id);
+  if(i===3){
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,5);
+   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
+  }
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src.canvas);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
  }
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  const size=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),window.innerWidth<700?2048:3072);
  gl.uniform3fv(U.sun,sun);gl.uniform3fv(U.R,lightR);gl.uniform3fv(U.U,lightU);gl.uniform1f(U.texel,1/size);
  const depth=tex(0,'shadows');gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);
@@ -218,33 +256,95 @@ function createRenderer(canvas,gl){
  gl.bindTexture(gl.TEXTURE_2D,null);gl.uniform1i(U.baking,1);gl.viewport(0,0,size,size);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,count);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(U.baking,0);
+ const ink=shaderProgram(gl,inkVertex,inkFragment),pass=gl.createFramebuffer();
+ gl.useProgram(ink);
+ const strength=gl.getUniformLocation(ink,'strength');
+ const targets=[[4,'paper',gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.COLOR_ATTACHMENT0],
+  [5,'relief',gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT]];
+ const attachments=[];
+ for(const [i,name] of targets){
+  U[name]=gl.getUniformLocation(ink,name);
+  attachments[i]=tex(i,name);
+  for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST)
+ }
+ let w=0,h=0;
  const paint=(v,night)=>{
+  gl.bindFramebuffer(gl.FRAMEBUFFER,pass);
+  if(w!==canvas.width||h!==canvas.height){
+   w=canvas.width;h=canvas.height;
+   for(const [i,,internal,format,type,attachment] of targets){
+    gl.activeTexture(gl.TEXTURE0+i);
+    gl.texImage2D(gl.TEXTURE_2D,0,internal,w,h,0,format,type,null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,attachment,gl.TEXTURE_2D,attachments[i],0)
+   }
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Ink pass unavailable')
+  }
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   for(let i of ['r','u','n'])gl.uniform3fv(U[i],v[i]);
   gl.uniform3fv(U.center,v.target);gl.uniform1f(U.distanceToEye,v.dist);
   gl.uniform4f(U.screen,2*v.scale/v.w,2*v.scale/v.h,2*v.dx/v.w,-2*v.dy/v.h);
   gl.uniform1f(U.night,night);
-  visibleBatches(v,(start,end)=>gl.drawArrays(gl.TRIANGLES,start,end-start))
+  visibleBatches(v,(start,end)=>gl.drawArrays(gl.TRIANGLES,start,end-start));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(ink);
+  gl.uniform1f(strength,.19+.56*clamp((v.scale-1)/9,0,1));
+  gl.drawArrays(gl.TRIANGLES,0,3)
  };
  paint.dispose=()=>{
-  gl.deleteFramebuffer(fb);textures.forEach(t=>gl.deleteTexture(t));
+  gl.deleteFramebuffer(pass);gl.deleteProgram(ink);gl.deleteFramebuffer(fb);textures.forEach(t=>gl.deleteTexture(t));
   gl.deleteBuffer(buffer);gl.deleteProgram(program)
  };
  return paint
 }
+// The triangles are ordered by courtyard. Keep bounds for small contiguous
+// runs so a detail view only needs nearby runs, without reordering any faces.
+const blocks=[];
+function indexBlocks(){
+ blocks.length=0;
+ for(let start=0;start<count;start+=1536){
+  const end=min(count,start+1536);
+  let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+  for(let j=start*STRIDE;j<end*STRIDE;j+=STRIDE){
+   x0=min(x0,data[j]);y0=min(y0,data[j+1]);z0=min(z0,data[j+2]);
+   x1=max(x1,data[j]);y1=max(y1,data[j+1]);z1=max(z1,data[j+2])
+  }
+  blocks.push({start,end,x0,y0,z0,x1,y1,z1})
+ }
+}
 function visibleBatches(v,drawBatch){
-  let start=0;
-  if(state.id&&state.lens===1&&!move&&cam.e<.55){
-   const focus=byId[state.id];
-   for(const o of occluders){
-    const dx=o.at[0]-focus.x,dz=o.at[2]-focus.z;
-    if(dx*v.n[0]+dz*v.n[2]<8+o.offset||abs(dx*v.r[0]+dz*v.r[2])>focus.size*.8)continue;
-    if(o.start>start)drawBatch(start,o.start);
-    start=max(start,o.end)
+ const hidden=[];
+ if(v.scale*140>v.h){
+  // Test the extreme corner of each box against the four screen edges
+  // in homogeneous coordinates. Include both camera offset and perspective.
+  const plane=(axis,k,t)=>{
+   const q=add(axis.map(x=>x*k),v.n,-t/v.dist);
+   return [...q,t-dot(q,v.target)+2]
+  };
+  const planes=[plane(v.r,v.scale,v.w*.5+v.dx),plane(v.r,-v.scale,v.w*.5-v.dx),
+   plane(v.u,-v.scale,v.h*.5+v.dy),plane(v.u,v.scale,v.h*.5-v.dy)];
+  for(const b of blocks){
+   for(const [x,y,z,d] of planes){
+    if(x*(x>=0?b.x1:b.x0)+y*(y>=0?b.y1:b.y0)+z*(z>=0?b.z1:b.z0)+d<0){
+     hidden.push(b);break
+    }
    }
   }
-  if(count>start)drawBatch(start,count)
+ }
+ if(state.id&&state.lens===1&&!move&&cam.e<.55){
+  const focus=byId[state.id];
+  for(const o of occluders){
+   const dx=o.at[0]-focus.x,dz=o.at[2]-focus.z;
+   if(dx*v.n[0]+dz*v.n[2]>=8+o.offset&&abs(dx*v.r[0]+dz*v.r[2])<=focus.size*.8)hidden.push(o)
+  }
+  hidden.sort((a,b)=>a.start-b.start)
+ }
+ let start=0;
+ for(const item of hidden){
+  if(item.start>start)drawBatch(start,item.start);
+  start=max(start,item.end)
+ }
+ if(count>start)drawBatch(start,count)
 }
 // A cached top view uses the same faces & map projection even if graphics acceleration is unavailable.
 function planRenderer(canvas){
@@ -257,7 +357,9 @@ function planRenderer(canvas){
  m.lineWidth=.06;
  for(let j of tri){
   const c=bits[j+3],n=bits[j+4],lit=.74+.34*abs(((n<<24>>24)*sun[0]+(n<<16>>24)*sun[1]+(n<<8>>24)*sun[2])/127);
-  m.fillStyle=m.strokeStyle=hex(tint(((c&255)<<16)+(c&65280)+((c>>16)&255),lit));
+  const mat=c>>>24;
+  if(mat>=80)continue;
+  m.fillStyle=m.strokeStyle=hex(tint(((c&255)<<16)+(c&65280)+((c>>16)&255),lit*(mat===2?.58:1)));
   m.beginPath();m.moveTo(data[j],data[j+2]);m.lineTo(data[j+6],data[j+8]);m.lineTo(data[j+12],data[j+14]);m.closePath();m.fill();m.stroke()
  }
  return (v,night)=>{

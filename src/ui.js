@@ -9,10 +9,7 @@ const icons={
  plus:'<path d="M5 12h14m-7-7v14"/>',minus:'<path d="M5 12h14"/>',
  reset:'<circle cx="12" cy="12" r="7.45"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>',
  book:'<path d="M12 6c-3-2-6-2-10-2v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v14"/>',
- cube:'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z M3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
  layers:'<path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
- list:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1" stroke-width="2"/>',
- route:'<path d="M19 8v1a4 4 0 0 1-4 4H9a4 4 0 0 0-4 4v.3"/><circle cx="5" cy="19.5" r="2.35"/><circle cx="19" cy="5" r="2.35"/><path d="M10 4 3 3 4 10l2-3 4-3Z" fill="currentColor"/>',
  x:'<path d="M6 6l12 12M6 18 18 6"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
  play:'<path d="M6 4v16l14-8-14-8Z" fill="currentColor"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
  heart:'<path d="M20.3 5.3c-2.2-2.2-5.8-2.2-8 0L12 6l-.4-.7a5.64 5.64 0 0 0-8 0c-2.2 2.3-2.1 5.8.1 8L12 21l8.3-7.7a5.75 5.75 0 0 0 0-8Z"/>',
@@ -34,14 +31,14 @@ function drawWash(w,h,dark){
  const el=$('wash'),ctx=el.getContext('2d'),ratio=min(devicePixelRatio,1.65);
  el.width=w*ratio;el.height=h*ratio;ctx.scale(ratio,ratio);
  const sky=ctx.createLinearGradient(0,0,0,h);
- const shades=dark?['#132438','#203d4d','#1e3d46','#152b37']:['#f9f4e7','#f1eddb','#e8eadc','#f5efdf'];
+ const shades=dark?['#132438','#203d4d','#1e3d46','#152b37']:['#dfc398','#f0d8ad','#ebd0a2','#e2c395'];
  shades.forEach((color,i)=>sky.addColorStop(i/3,color));
  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
  const old=seed;seed=87;
  for(let m=0;m<4;m++){
   let y0=h*(.113+m*.055),wave=h*(.055+m*.009);
   const band=ctx.createLinearGradient(0,y0-wave,0,y0+wave*1.93);
-  const color=dark?'102735':'78998a';
+  const color=dark?'102735':'86724a';
   band.addColorStop(0,'#'+color+'44');band.addColorStop(.47,'#'+color+'24');band.addColorStop(1,'#'+color+'00');
   ctx.fillStyle=band;ctx.beginPath();ctx.moveTo(0,h);let n=0;
   for(let i=0;i<=w+4;i+=2){
@@ -49,15 +46,16 @@ function drawWash(w,h,dark){
    const y=y0+wave*(sin(k*11+1.2*m)*.42+sin(k*29+3*m)*.25+cos(k*59+m*3)*.12+cos(k*4.5+m)*.32+sin(k*103+.72*m)*.05)+n;
    ctx.lineTo(i,y)
   }
+  ctx.strokeStyle=dark?'#d4bc891c':'#73543652';ctx.lineWidth=.8;ctx.stroke();
   ctx.lineTo(w,h);ctx.fill()
  }
- ctx.strokeStyle=dark?'#f5d5a578':'#4c655781';
+ ctx.strokeStyle=dark?'#f5d5a578':'#583b2bbd';
  if(w>820)for(let [x,y,a] of [[.537,.078,5.5],[.553,.073,4.23],[.564,.09,3.8],[.525,.099,3]]){
   ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.25);ctx.beginPath();ctx.moveTo(-a,-a*.31);ctx.quadraticCurveTo(-a*.46,-a*.46,0,1);ctx.quadraticCurveTo(a*.31,-a*.52,a,-a*.38);ctx.lineWidth=1.12;ctx.stroke();ctx.restore()
  }
  for(let j=0;j<14;j++){
   const y=h*(.77+rand()*.22),left=rand()<.5,x=left?-18:w+18;
-  ctx.lineWidth=.8;ctx.strokeStyle=dark?'#cda87714':'#9c8c5729';
+  ctx.lineWidth=.8;ctx.strokeStyle=dark?'#cda87714':'#69483229';
   ctx.beginPath();ctx.moveTo(x,y);
   for(let i=0;i<18;i++)ctx.lineTo(x+(left?1:-1)*i*random(9,9.2),y+sin(i*.34+j)*3);ctx.stroke()
  }

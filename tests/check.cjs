@@ -46,6 +46,15 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   await p.goto(url);await p.locator('#loading').waitFor({state:'hidden'});
   assert.equal(await p.locator('.pin.major:visible').count(),3);
   assert(await p.locator('#world').isVisible());
+  await click('#painting');
+  assert.equal(new URL(p.url()).searchParams.get('view'),'rongxi');
+  assert.equal(await p.locator('.pin:visible').count(),0);
+  assert.equal(await p.locator('#eras').isVisible(),false);
+  assert(await p.locator('#lettering').isVisible());
+  await click('#directory');assert.equal(await p.locator('.entry').count(),38);
+  await click('#catalog .closer');assert(await p.locator('body.painting').isVisible());
+  await click('#world');assert.equal(await p.locator('.pin.major:visible').count(),3);
+  assert.equal(new URL(p.url()).searchParams.has('view'),false);
   await click('#top');await click('#before');
   await p.waitForSelector('.major[data-zone="2"]',{state:'hidden'});
   assert.equal(await p.locator('.major:visible').count(),2);
@@ -103,12 +112,12 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   await drag('right',480,380,81,36);
   assert.notEqual(await angle(p),start,'right drag must orbit');
   assert.equal(await p.locator('#detail').isVisible(),false);
-  await click('#north');assert.equal(await angle(p),'rotate(0 24 24)');
+  await click('#north');assert.equal(await angle(p),'rotate(0 24 46)');
   await click('#world');await p.mouse.move(550,305);await p.mouse.wheel(0,-240);
   await p.waitForFunction(s=>document.querySelector('#needle').getAttribute('transform')!==s,start);
   await click('#plus');await click('#minus');await click('#top');
   await drag('right',500,275,10,38);await p.mouse.wheel(0,-100);
-  assert.equal(await angle(p),'rotate(0 24 24)','plan must stay north-up');
+  assert.equal(await angle(p),'rotate(0 24 46)','plan must stay north-up');
   await click('#world');
   console.log('Pan, orbit, zoom and north lock passed');
   await click('#day');assert(await p.locator('body.night').isVisible());await click('#day');
@@ -124,12 +133,18 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   console.log('4 routes passed');
   for(const [width,height] of [[390,844],[360,740],[320,640],[844,390],[768,1024],[1366,768]]){
    await p.setViewportSize({width,height});
-   await p.waitForFunction(w=>document.querySelector('#scene').width===w,width);
+   await p.waitForFunction(w=>document.querySelector('#scene').clientWidth===w&&document.querySelector('#scene').width>=w,width);
    const issues=await p.evaluate(()=>[...document.querySelectorAll('header button,#dock button,#controls button,.pin:not([hidden])')].filter(el=>{const r=el.getBoundingClientRect();return r.x<-.2||r.y<-.2||r.right>innerWidth+.2||r.bottom>innerHeight+.2}).map(el=>el.innerText));
    assert.deepEqual(issues,[],width+' viewport');
    assert.equal(await p.locator('.major:visible').count(),3,width+' region labels');
    console.log('size',width,height,'passed')
   }
+  await p.goto(url+'?view=rongxi');await p.waitForSelector('#loading',{state:'hidden'});
+  assert(await p.locator('body.painting').isVisible());assert.equal(await p.locator('.pin:visible').count(),0);
+  await p.mouse.click(630,365);assert.equal(await heading(),'荣禧堂');
+  await click('#detail .closer');assert(await p.locator('body.painting').isVisible());
+  await p.keyboard.press('Escape');assert.equal(await p.locator('.pin.major:visible').count(),3);
+  console.log('Rongxi Hall painting and direct link passed');
   await p.goto(url+'?flat=1#place=yi');assert.equal(await heading(),'怡红院');
   const q=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   q.on('pageerror',e=>errors.push(e.message));
@@ -172,7 +187,7 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
   assert.equal(await q.locator('#detail').isVisible(),false,'gestures must not open a place');
   await q.locator('#top').tap();
   await swipe([[90,400],[270,400]],[[108,346],[252,454]]);
-  assert.equal(await angle(q),'rotate(0 24 24)');
+  assert.equal(await angle(q),'rotate(0 24 46)');
   await q.locator('#world').tap();await q.locator('#labels').tap();
   // A patch of open paving between the front gate and the ceremonial gate.
   await q.touchscreen.tap(105,629);await q.touchscreen.tap(105,629);

@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'src'
 OUTPUT = ROOT / 'docs'
-SCRIPTS = ('render', 'software', 'architecture', 'layout', 'garden', 'estate', 'atlas', 'ui', 'navigation', 'app')
+SCRIPTS = ('render', 'silk', 'software', 'architecture', 'layout', 'garden', 'estate', 'atlas', 'ui', 'navigation', 'app')
 
 
 def read(name):
@@ -14,7 +14,8 @@ def read(name):
 
 def build():
     code = '\n'.join(read(name + '.js') for name in SCRIPTS)
-    html = read('page.html').replace('/*STYLE*/', read('style.css')).replace('/*CODE*/', code)
+    page = read('page.html').replace('<!--LETTERING-->', read('lettering.svg'))
+    html = page.replace('/*STYLE*/', read('style.css')).replace('/*CODE*/', code)
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / 'index.html').write_bytes(html.encode('utf-8'))
     (OUTPUT / '.nojekyll').touch()

@@ -1,5 +1,5 @@
 const params=new URLSearchParams(location.search);
-const state={id:null,zone:-1,early:params.get('era')==='before',top:params.get('view')==='plan',night:false,show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
+const state={id:null,zone:-1,early:params.get('era')==='before',top:params.get('view')==='plan',night:false,painting:params.get('view')==='rongxi',show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
 let scene=$('scene'),flat=false,software=false,gl,render,W,H,cam,view,raf,move,timer,returnCam;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone=()=>W<=700&&H>570,compact=()=>W<=780||H<=570;
@@ -114,7 +114,7 @@ function pinLayout(v){
    if(x<l+4||x>l+width-4)return;
    el.style.setProperty('--stem',Math.round(x-l-1)+'px')
   }
-  const head=t<((l<230||l+width>W-(W>980?431:190))?(m?69:89):16);
+  const head=(l<(m?59:91)&&t<(m?160:242))||t<((l<230||l+width>W-(W>980?431:190))?(m?69:89):16);
   if(l<leftLimit||l+width>W-7||head||b>btm)return;
   if(!clutter&&!(major&&H<570)&&t<(state.zone>=0?(W>1160?78:111):phone()?109:79)&&abs(x-W/2)<133)return;
   if(!phone()&&l+width>W-85&&b>H-351)return;
@@ -123,9 +123,9 @@ function pinLayout(v){
   rects.push([l,t,l+width,b]);seen.add(el);
   el.hidden=false;el.style.width=width+'px';el.style.transform='translate3d('+l+'px,'+t+'px,0)';el.classList.toggle('active',important)
  }
- const overview=state.show&&marginLabels(v,seen);
+ const visible=state.show&&!state.painting,overview=visible&&marginLabels(v,seen);
  streetLabels(v,overview);
- if(state.show&&!overview){
+ if(visible&&!overview){
   if(solo){if(!state.lens)place(byId[solo],false,true)}
   else{
    let far=cam.span*W/H>(phone()?207:247)&&cam.span>158;
@@ -143,7 +143,7 @@ function pinLayout(v){
   }
  }
  for(let p of [...places,...groups])if(!seen.has(p.el))p.el.hidden=true;
- $('needle').setAttribute('transform','rotate('+(Math.atan2(sin(cam.a),cos(cam.a)*sin(cam.e))*180/PI)+' 24 24)');
+ $('needle').setAttribute('transform','rotate('+(Math.atan2(sin(cam.a),cos(cam.a)*sin(cam.e))*180/PI)+' 24 46)');
  $('plus').disabled=cam.span<=minSpan()+.01;$('minus').disabled=cam.span>=maxSpan()-.01
 }
 const minSpan=()=>max(13,12*H/W),maxSpan=()=>max(830,550*H/W);
@@ -179,7 +179,15 @@ function focusPose(p){
  const span=max(p.size*H/max(200,W-2*dx-(phone()?0:35)),p.size*(phone()?1.33:1)*H/(H+2*dy*.76))*(near?.555:up?1.06:.9);
  return {x:p.x,y:up?0:p.h*(near?.495:.4),z:p.z+(near?.9:1.56),a:up?0:near?({xiao:.09,di:-.22,yi:-.043,ao:-.47,ou:-.17,cui:.16,zi:-.25,xi:-.16,qiu:.11}[p.id]??-.093):.36,e:up?PI/2:near?.298:.602,span:clamp(span,minSpan(),maxSpan()),dx,dy}
 }
-function baseCam(){return state.zone<0?panorama():district(state.zone)}
+function albumPose(){
+ const p=byId.rongxi,portrait=W<H;
+ return {x:p.x+(portrait?.6:2.85),y:3.5,z:p.z+4.8,a:portrait?.115:.213,e:.493,span:max(50,(portrait?41:82)*H/W),dx:0,dy:0}
+}
+function baseCam(){return state.painting?albumPose():state.zone<0?panorama():district(state.zone)}
+function enterPainting(){
+ clearSelection();state.zone=-1;state.painting=true;state.top=false;returnCam=null;
+ updateButtons();syncUrl();flyTo(albumPose(),920)
+}
 function updateTips(){
  const plan=planLocked();
  setTitle($('plus'),plan?'放大':'推进');setTitle($('minus'),plan?'缩小':'拉远');
@@ -192,10 +200,12 @@ function updateTips(){
  $('tips').textContent=tip
 }
 function updateButtons(){
+ document.body.classList.toggle('painting',state.painting&&!state.panel&&!state.id);
  document.body.classList.toggle('busy',!!(state.id||state.panel));
- press($('top'),!state.id&&state.top);press($('world'),!state.id&&!state.top);
+ press($('top'),!state.panel&&!state.id&&state.top);press($('world'),!state.panel&&!state.id&&!state.top);
  press($('directory'),state.panel==='catalog');press($('journeys'),!!state.route||state.panel==='routes');
- $('eras').hidden=state.zone>=0||!!state.id||!!state.panel;
+ $('labels').hidden=state.painting;
+ $('eras').hidden=state.painting||state.zone>=0||!!state.id||!!state.panel;
  press($('before'),state.early);press($('after'),!state.early);
  updateTips();
  $('scope').hidden=state.zone<0||!!state.id||!!state.panel;
@@ -230,7 +240,7 @@ function flyTo(p,ms=685){
 }
 function resize(){
  W=innerWidth;H=innerHeight;updateTips();
- const k=min(1.85,devicePixelRatio,sqrt(3100000/(W*H)));
+ const k=min(1.85,max(gl?1.5:1,devicePixelRatio),sqrt(3350000/(W*H)));
  scene.width=Math.round(W*k);scene.height=Math.round(H*k);drawWash(W,H,state.night);
  if(state.id||state.panel)returnCam=baseCam();
  flyTo(state.id?focusPose(byId[state.id]):baseCam(),0)
@@ -243,21 +253,21 @@ function clearSelection(){
 function syncUrl(){
  const u=new URL(location.href);
  if(state.early)u.searchParams.set('era','before');else u.searchParams.delete('era');
- if(state.top)u.searchParams.set('view','plan');else u.searchParams.delete('view');
+ if(state.painting)u.searchParams.set('view','rongxi');else if(state.top)u.searchParams.set('view','plan');else u.searchParams.delete('view');
  if(u.href!==location.href)try{history.replaceState(null,'',u)}catch{}
 }
 function switchEra(early,auto=false){
  if(early===state.early)return;
- clearSelection();state.early=early;state.zone=-1;returnCam=null;
+ state.painting=false;clearSelection();state.early=early;state.zone=-1;returnCam=null;
  mountWorld();updateButtons();syncUrl();flyTo(panorama(),0);
  if(auto)toast('已切换至建园后')
 }
 function home(top=false){
- clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();syncUrl();flyTo(panorama())
+ state.painting=false;clearSelection();state.zone=-1;state.top=flat||top;returnCam=null;updateButtons();syncUrl();flyTo(panorama())
 }
 function openZone(j){
  if(j===2)switchEra(false,true);
- clearSelection();state.zone=j;returnCam=null;state.show=true;labelsButton();updateButtons();flyTo(district(j))
+ state.painting=false;clearSelection();state.zone=j;syncUrl();returnCam=null;state.show=true;labelsButton();updateButtons();flyTo(district(j))
 }
 function closeView(){
  if(!state.id&&!state.panel){home();return}
@@ -327,6 +337,7 @@ function pickAt(x,y){
 }
 function bindEvents(){
  $('home').onclick=$('reset').onclick=$('world').onclick=()=>home();
+ $('painting').onclick=enterPainting;
  $('up').onclick=()=>home(state.top);
  $('before').onclick=()=>switchEra(true);$('after').onclick=()=>switchEra(false);
  $('top').onclick=()=>home(true);
@@ -391,7 +402,7 @@ function bindEvents(){
 }
 function mountWorld(){
  render?.dispose?.();render=null;
- buildWorld();updateGroups();
+ buildWorld();indexBlocks();updateGroups();
  if(gl){
   try{render=createRenderer(scene,gl)}
   catch(err){
@@ -405,7 +416,7 @@ function mountWorld(){
    console.warn(err.message);flat=state.top=true;software=false;
    $('world').hidden=true;$('north').hidden=true;$('tips').textContent='拖动平移　滚轮缩放';toast('已切换为俯视图')
   }
-  if(flat)render=planRenderer(scene)
+  if(flat){state.painting=false;$('painting').hidden=true;render=planRenderer(scene)}
  }
  data=bits=null;ground.canvas.width=signs.canvas.width=1
 }
@@ -413,11 +424,11 @@ function boot(){
  const id=location.hash.startsWith('#place=')?location.hash.slice(7):'';
  if(byId[id]?.zone===2)state.early=false;
  building=frameObject(building);wing=frameObject(wing);gallery=frameObject(gallery,3.2);tree=frameObject(tree,3);
- gl=scene.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
- mountWorld();syncUrl();
+ gl=scene.getContext('webgl2',{antialias:false,alpha:true,powerPreference:'low-power'});
+ paintPigments();silkWeave();mountWorld();syncUrl();
  scene.addEventListener('webglcontextlost',e=>{e.preventDefault();stopAuto();toast('正在恢复三维视图…')});
  scene.addEventListener('webglcontextrestored',()=>location.reload(),{once:true});
- makeMarkers();listRoutes();bindEvents();updateButtons();resize();
+ makeMarkers();labelsButton();listRoutes();bindEvents();updateButtons();resize();
  if(Object.hasOwn(byId,id))go(id);
  requestAnimationFrame(()=>{$('loading').hidden=true})
 }

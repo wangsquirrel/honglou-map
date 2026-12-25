@@ -13,7 +13,7 @@ function streetGate(id,n){
   lump(0,3.04,.91,.56,.32,.32,ivory,6,0);lump(0,3.22,1.13,.24,.18,.19,stone,5,0)
  })
 }
-const slate=0x505f65,ash=0x687269;
+const slate=0xe0dbd4,ash=0xf4efdb;
 function portal(x,z,w=24,c=gray,opt={}){
  lodge(x,z,w,12,{gate:true,tile:c,height:3.1,base:.48,roofH:1.95,...opt})
 }
@@ -122,8 +122,8 @@ function rongHouse(){
  outbuilding(508,1309,95,13,0,ash);outbuilding(507,1384,126,18,PI/2,ash);
  for(let y=1345;y<1460;y+=36)plant(548,y,6.5,'leaf');
  // The main axis has a forecourt, ceremonial gate, great hall, inner gate and Rongxi Hall.
- lot(244,565,425,1195,'#d8c3a2');lot(266,592,403,1167,'#dfd0b1');
- lot(324,697,346,1191,'#f1e2c1');
+ lot(244,565,425,1195,'#cdb699');lot(266,592,403,1167,'#cebfaa');
+ lot(324,697,346,1191,'#dfcfb7');
  lineZ(244,565,1195);lineZ(425,565,1195);
  for(let k of both){
   const x=335+k*78;
@@ -133,12 +133,13 @@ function rongHouse(){
   outbuilding(x,817,71,17,PI/2);
   walk(335+k*64,975,335+k*80,975);
   walk(x,600,x,716);walk(x,616,x-k*31,616);
-  for(const y of [757,906,991,1108,1153])plant(335+k*(y===757?66:49),y,6.6,y===906?'white':'pine')
+  for(const y of [906,991,1108,1153])plant(335+k*49,y,6.6,y===906?'white':'pine')
  }
+ plant(277,799,9.8,'white');plant(386,803,10,'court');crag(X(384),Z(807),1.45,1.6);
  portal(335,1186,39,blue,{height:3.75,name:'仪门',roofH:2.51});
  portal(335,879,39,teal,{height:3.83,name:'内仪门',roofH:2.63});
  landmark('hall',20,8.6,{tile:gray,rich:true,name:'荣府大厅'});
- landmark('rongxi',21.2,8.9,{name:'荣禧堂',rich:true,tile:ochre,height:5.2});
+ landmark('rongxi',24.5,9.6,{name:'荣禧堂',rich:true,tile:ochre,height:5.88,roofH:3.87});
  lineX(245,424,565);outbuilding(335,575,148,15,0,blue);
  outbuilding(335,622,66,19,0,slate);
  for(let k of both)plant(335+k*47,668,8,k<0?'white':'pink');
@@ -292,10 +293,16 @@ function banana(x,z){
   local(x+random(-1.57,1.57),z+random(-1.57,1.57),i*1.53,()=>{
    rod([0,0,0],[0,3*s,0],.23,olive,.14);
    for(let j=0;j<8;j++)local(0,0,j*.78,()=>{
-    let top=random(3.4,5.3)*s,d=random(1.65,2.7),c=pick([0x59853c,0x7eaa43,0x75a337]);
-    for(let t of both){
-     poly([0,2.7*s,0],[1.5,top,0],[1.6,top-.31,t*.49],null,c,5);
-     poly([1.6,top-.31,t*.49],[1.5,top,0],[d,top-.75,0],null,c,5)
+    let top=random(3.4,5.3)*s,d=random(1.65,2.7),c=pick([0x606b3e,0x8c9247,0x7c8c48]);
+    const tip=u=>[u*d,2.7*s+u*(top-2.7*s-.68)+sin(PI*u)*.84,0];
+    for(let i=0;i<7;i++){
+     const a=i/7,b=(i+1)/7;
+     rod(tip(a),tip(b),.033,0xada268,.03,4);
+     for(const t of both){
+      const edge=u=>add(tip(u),[.13,-.25,.39*t],sin(u*PI)**.65);
+      poly(tip(a),tip(b),edge(b),edge(a),tint(c,i%2?1.03:.96));
+      rod(tip(a),edge(min(1,a+.12)),.014,olive,.009,3)
+     }
     }
    })
   })
@@ -372,12 +379,12 @@ function park(){
  landmark('ou',8.48,4.61,{tile:teal,noStairs:true,base:1.36,a:.08});
  link(360,681,330,692,teal);link(402,682,421,717,teal);
  bridge(gx(382),gz(645),9.3,2.32,0,.88);
- landmark('dao',10.2,5.38,{tile:0xaf8548,a:.47,roofH:3.41,wall:0xe0c68e});
+ landmark('dao',10.2,5.38,{tile:0xf9cf93,a:.47,roofH:3.41,wall:0xe0c68e});
  local(gx(286),gz(601),.45,()=>{
   for(let j=0;j<4;j++){
    let z=j*1.49;
    box(0,.19,z,11.9,.37,1.4,0x95743b);
-   for(let k=0;k<4;k++)box(0,.44,z-.54+k*.36,11.61,.46,.24,pick([0xb2b642,0xc3bc4d,0xb6ae36]))
+   for(let k=0;k<4;k++)box(0,.44,z-.54+k*.36,11.61,.46,.24,pick([0xb2a362,0xb1a25f,0xaba56d]))
   }
   for(let k=0;k<15;k++)box(-6+k*.86,.69,5.77,.12,1.4,.12,walnut);
   for(let t of [.39,1])box(0,t,5.77,12.7,.14,.12,walnut)
@@ -403,5 +410,6 @@ function park(){
 function buildWorld(){
  resetMesh();positionSites(state.early);landscape();servantsAndRear();
  frontages();rongHouse();ningHouse();eastGarden();
- if(state.early)oldEastCourt();else park()
+ if(state.early)oldEastCourt();else park();
+ attendants()
 }

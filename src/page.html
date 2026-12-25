@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f0e2">
+<meta name="theme-color" content="#e4cda4">
 <meta name="description" content="在《红楼梦》三维地图里探访荣国府、宁国府与大观园，循人物和回目游览贾府。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23a93628' rx='8'/%3E%3Cpath d='M4 17 Q15 16 20 7 Q25 16 36 17 L32 20 H8Z M9 20 V31 M31 20 V31 M16 21V31 M24 21 V31 M6 31H34' fill='none' stroke='%23fff2d5' stroke-width='2'/%3E%3C/svg%3E">
 <title>红楼漫游 · 荣宁二府与大观园 3D 导览</title>
@@ -13,20 +13,21 @@
 <canvas id="wash" aria-hidden="true"></canvas>
 <main id="stage" aria-label="红楼梦三维导览">
 <canvas id="scene" tabindex="0" aria-label="荣国府、宁国府与大观园地图。拖动平移，右键拖动旋转，双击空地靠近。可用方向键移动，加减号缩放，斜线搜索。"></canvas>
-<div id="streets" aria-hidden="true" hidden></div><div id="pins"></div><div id="mist"></div>
+<div id="grain"></div><div id="streets" aria-hidden="true" hidden></div><div id="pins"></div><div id="mist"></div>
 </main>
 <header>
 <button id="home" aria-label="红楼漫游，回到全景">
+<!--LETTERING-->
 <svg viewBox="0 0 54 54" id="seal" aria-hidden="true">
- <rect x="1" y="1" width="52" height="52" rx="11" fill="#ab392c" stroke="none"/>
- <rect x="4.4" y="4.4" width="45.2" height="45.2" rx="8" opacity=".72" stroke-width=".9"/>
+ <rect x="1" y="1" width="52" height="52" rx="2" fill="#ab392c" stroke="none"/>
+ <rect x="4.4" y="4.4" width="45.2" height="45.2" rx="1" opacity=".72" stroke-width=".9"/>
  <g stroke-width="1.65"><path d="M27 8v3m-7 2q7-3 14 0m-6-1c3 3 8 6 14 6-4 2-10 2-15 2s-11 0-15-2c6 0 11-3 14-6M19 21v4m16-4v4m-12-4v3m8-3v3M11 26q4 1 8-1l8-1 8 1q4 2 8 1l-4 4H15l-4-4Zm7 5v10m18-10v10M14 41h26M12 44h30M23 40v-6h8v6m-4-6v6"/></g>
  <path d="M12 14v-4m-2 2h4m26 0v-3m-1.5 1.5h3"/>
 </svg>
-<span><strong>红楼漫游</strong><small>荣宁二府 · 大观园 3D 导览</small></span>
 </button>
 <div class="actions">
-<button id="search" class="paper" aria-label="搜索地点、人物、回目" title="搜索地点、人物、回目（/）"><i data-i="search"></i><span>搜索地点、人物、回目</span><kbd>/</kbd></button>
+<button class="paper" id="painting" title="收起地名牌，近赏荣禧堂" aria-label="入画，近赏荣禧堂">入画</button>
+<button id="search" class="paper" aria-label="搜索地点、人物、回目" title="搜索地点、人物、回目（/）"><i data-i="search"></i><span>搜索</span></button>
 <div class="paper bar">
 <button id="day" class="round" aria-label="切换夜景" title="切换夜景"><i data-i="sun"></i></button>
 <button id="labels" class="round" aria-label="隐藏地名" title="隐藏地名"><i data-i="flag"></i></button>
@@ -40,19 +41,21 @@
 </div>
 <div id="scope" hidden><button class="paper" id="up"><i data-i="left"></i><span></span><i data-i="x"></i></button></div>
 <aside id="controls" aria-label="地图操作">
-<button id="north" aria-label="恢复正北方向" title="恢复正北方向" class="paper">
-<svg viewBox="0 0 48 48" class="dial"><circle cx="24" cy="24" r="21.8" stroke="#d1c5aa" stroke-width=".85" stroke-dasharray="1 4.7"/><g id="needle" stroke="none"><text x="24" y="13.6" font-size="10" font-weight="bold" text-anchor="middle" fill="#263d39">北</text><path d="M24 15 31 29 24 26 17 29Z" fill="#b63d2a"/><path d="M24 15V26L17 29Z" fill="#df7651"/><path d="M24 41 17 29 24 31 31 29Z" fill="#8c9d92"/><path d="M24 41V31L31 29Z" fill="#516b62"/></g></svg>
+<button id="north" aria-label="恢复正北方向" title="恢复正北方向">
+<svg class="dial" viewBox="0 0 48 74" aria-hidden="true">
+ <text x="24" y="17" font-size="18" font-weight="bold" text-anchor="middle" stroke="none" fill="currentColor">北</text>
+ <g id="needle" stroke="currentColor" stroke-width="1.25"><path d="M24 24L17 50L24 46L31 50Z" fill="#9c4028"/><path d="M24 24V68M24 24L17 50L24 46Z" fill="#5f3022"/></g>
+</svg>
 </button>
 <div class="paper zoom"><button id="plus" class="round" title="放大" aria-label="放大"><i data-i="plus"></i></button><div></div><button id="minus" class="round" title="缩小" aria-label="缩小"><i data-i="minus"></i></button></div>
 <button id="reset" class="paper round" title="回到全景" aria-label="回到全景"><i data-i="reset"></i></button>
 </aside>
 <footer><div id="tips">左键平移　右键旋转　滚轮推进</div><button id="sources"><i data-i="book"></i>文学复原示意 · 图源说明</button></footer>
-<nav id="dock" aria-label="视角与导览">
-<button data-mode="world" id="world" aria-pressed="true"><i data-i="cube"></i><span>全景</span></button>
-<button data-mode="top" id="top" aria-pressed="false"><i data-i="layers"></i><span>俯视</span></button>
-<div class="vert"></div>
-<button id="directory"><i data-i="list"></i><span>名录</span></button>
-<button id="journeys"><i data-i="route"></i><span>故事导览</span></button>
+<nav id="dock" class="paper" aria-label="视角与导览">
+<button id="world" aria-pressed="true"><span>全景</span></button>
+<button id="top" aria-pressed="false"><span>俯视</span></button>
+<button id="directory" aria-pressed="false"><span>名录</span></button>
+<button id="journeys" aria-pressed="false" aria-label="故事导览"><span>导览</span></button>
 </nav>
 <aside id="panel" class="paper fly" hidden>
 <section id="catalog" hidden>
@@ -72,6 +75,7 @@
  <div class="line"><h2>关于红楼漫游</h2><button class="round" id="closeAbout" aria-label="关闭说明"><i data-i="x"></i></button></div>
  <p>这是一幅可以转动的《红楼梦》文学地图。点深色地名牌可进入分区，点浅色地名牌可读故事、切换视角。名录支持按人物、地点、回目查找。收藏只保存在当前浏览器。</p>
  <h3>怎样游览</h3>
+ <p>点「入画」近赏荣禧堂。画中仍可移动、旋转和推进，也能点建筑阅读故事。点左上题签或「全景」回到总图。</p>
  <p><b>电脑</b>　左键拖动平移。把鼠标放在想去的地方，向前滚动滚轮就能靠近，向后滚动拉远。按住右键或 Shift 加左键，左右拖动旋转，上下拖动调整俯仰。</p>
  <p><b>手机</b>　单指拖动平移。双指张开靠近，捏合拉远。转动双指可旋转地图，双指一起上下滑动可调整俯仰。</p>
  <p><b>快速靠近</b>　双击或连点两下院子、道路等空地，镜头会移到那里。全景下越靠近，视线越低。选「俯视」可固定正北方向，从上方看院落格局。</p>
@@ -85,7 +89,7 @@
  </ul>
  <h3>怎样读这张图</h3>
  <p>以黄云皓两期总平面图和大观园详图为主要依据，参照王朝阳图的夹道和前后院、曾保泉图的居所关系。比例取自图面，无法据此推算实际米数。两期仅对照主要格局，部分配房、门廊、花木及建筑高度为示意。导览按情节选站，省略了部分过道和折返。</p>
- <p>讲解以《红楼梦》前八十回为线索，各地点附原文入口。回目、匾额和用字可能因版本而异。</p>
+ <p>讲解以《红楼梦》前八十回为线索，各地点附原文入口。回目、匾额和用字可能因版本而异。<br>题签「红楼漫游」用马善政楷书，建筑与花木采用绢本界画风格绘制。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <div id="loading"><span>红楼漫游</span>正在绘制荣宁二府…</div>
