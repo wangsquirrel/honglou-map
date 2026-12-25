@@ -141,6 +141,24 @@ function drawDetail(){
  (route?'<button id="play" class="round"></button>':'')+'<button class="round" id="next" aria-label="下一站" title="下一站">'+icon('right')+'</button></div></div>'+
  (route?'<div class="track">'+list.map((id,j)=>'<button class="'+(j===i?'current':j<i?'past':'')+'" data-step="'+j+'" title="'+byId[id].name+'" aria-label="第'+(j+1)+'站 '+byId[id].name+'"></button>').join('')+'</div>':'');
  if(route)updatePlay();
+ const stop=crossing?.steps[crossingStop];
+ const side=stop||supplement;
+ if(side){
+  const body=$('detail'),source=body.querySelector('.source');
+  body.querySelector('h2').textContent=side.name;
+  body.querySelector('.story').textContent=side.info+(side.name!==p.name?'（借'+p.name+'定位）':'');
+  source.href=book(side.ch);source.innerHTML='《红楼梦》'+chapter(side.ch)+icon('out');
+  if(stop){
+   body.querySelector('.sequence b').textContent=crossing.title;
+   body.querySelector('.sequence small').textContent=pad(crossingStop+1)+' / '+pad(crossing.steps.length)+' 站';
+   $('prev').disabled=crossingStop===0;
+   const next=crossing.steps[crossingStop+1];
+   const label=!next?'回总图':next.name==='太虚幻境牌坊'?'入梦':'下一站';
+   setTitle($('next'),label);$('next').textContent=label+' ›';$('next').classList.add('cross')
+  }
+ }else if(!route&&p.id==='keqing'){
+  $('detail').querySelector('.source').insertAdjacentHTML('afterend','<button id="dreamEntry">入梦太虚 ›</button>')
+ }
  $('detail').scrollTop=0
 }
 function updatePlay(){

@@ -176,3 +176,10 @@ h2,h3{font:750 24px/1.36 var(--serif);letter-spacing:2px}
 #streets span{position:absolute;text-align:center;transform:translate(-50%,-50%);white-space:nowrap;color:#533b24;text-shadow:0 0 2px #fff6d9,0 0 4px #fff7dd,1px 1px 3px #fffaee,-1px -1px 3px #fffaee}
 #streets .vertical{writing-mode:vertical-rl;letter-spacing:3px}
 @media(max-height:570px){#streets{display:none}.pin.side:not(.major):not(:hover):not(:focus-visible){font-size:12px}}
+#dock #toAtlas{color:var(--seal);border-right:1px solid var(--line)}
+#dreamEntry{margin-left:14px;color:var(--seal);font-weight:700;font-size:15px}
+.stepbtns #next.cross{font:600 14px var(--serif);width:auto;padding:0 6px;color:var(--seal)}
+@media(max-width:540px){
+ #dock button{width:calc((100vw - 34px) / 5);font-size:15px;letter-spacing:1px}
+ #dock button[aria-pressed=true]:before{left:calc(50% - 22px)}
+}

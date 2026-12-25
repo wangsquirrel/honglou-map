@@ -1,14 +1,46 @@
-# 红楼漫游 · 荣宁二府与大观园
+# 红楼世界
+
+[打开天下总图](https://wangsquirrel.github.io/honglou-map/) · [随黛玉进京](https://wangsquirrel.github.io/honglou-map/#map=yang&tour=0&step=0) · [随宝玉入梦](https://wangsquirrel.github.io/honglou-map/jia.html?era=before&trip=1&stop=1#place=keqing)
+
+[![红楼世界总图](media/world.jpg)](https://wangsquirrel.github.io/honglou-map/)
+
+先从总图看山川与城市，再进入一幅独立的分图。所有分图都是同一层，底部题签可以直接切换。荣宁二府与大观园沿用《红楼漫游》的三维导览。
+
+| 分图 | 可游览的地方 |
+| --- | --- |
+| [京城内外](https://wangsquirrel.github.io/honglou-map/#map=jing) | 宁荣街、宫城、城郊诸寺与北门外的桥 |
+| [荣宁二府](https://wangsquirrel.github.io/honglou-map/jia.html) | 西府、东府与大观园，含建园前后两个时期 |
+| [金陵](https://wangsquirrel.github.io/honglou-map/#map=nan) | 石头城的荣宁老宅、甄府、应天府衙 |
+| [扬州](https://wangsquirrel.github.io/honglou-map/#map=yang) | 林如海寓所、智通寺、村肆和登舟处 |
+| [姑苏](https://wangsquirrel.github.io/honglou-map/#map=su) | 虎丘、阊门外十里街、仁清巷、葫芦庙与甄家 |
+| [长安县](https://wangsquirrel.github.io/honglou-map/#map=county) | 净虚说起的张金哥旧事 |
+| [天上与梦中](https://wangsquirrel.github.io/honglou-map/#map=dream) | 青埂峰、灵河岸、太虚幻境与迷津 |
+
+拖动平移，滚轮或双指缩放，双击空地推进。按斜线打开地名录，按 Esc 返回。地名录汇集 170 条地点、题名与轶闻，含三维贾府的 38 处旧景。可按人名、地名、别称或回次搜索。仅有转述与出处的地名保留在名录里。原著后四十回另列一组，含故事结局。
+
+「循人而游」收录八条跨图故事。点下一站或按左右键即可从街市走进三维庭院，从卧房走入太虚幻境。相同的牌坊，甄士隐在此惊醒，宝玉还能继续往里走。
+
+## 总图的地理依据
+
+总图以 Web 墨卡托投影绘制，比例尺随视图中心纬度变化。城市落点取今城的大致中心，朱点与引线用于区分实际落位和题签。山川为现代参照，大运河按主要城镇概绘，古今河道有别。图上没有推定黛玉登岸的具体码头。
+
+都中暂借北京一带落位。第六回的长安城按都中理解，第十五回的长安县另作一幅分图，县城方位未定。长安县、仙境通过题签进入。地方图参考地形、水系、书中相对位置与人物出入关系，宅院与街巷为文学示意。
+
+- [Natural Earth](https://www.naturalearthdata.com/) 1∶1000 万陆地、河流和湖泊矢量数据，公共领域。
+- [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) 高程数据。GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA.
+- 题签取自 [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng)，采用 [SIL OFL 1.1](src/MaShanZheng-OFL.txt)，字体子集随网页提供。
+
+## 红楼漫游 · 荣宁二府与大观园
 
 跟黛玉从宁荣街进贾府，陪宝玉入园题额，或等到月上中天，再去凹晶溪馆听联诗。这是一张可以旋转、缩放和俯瞰的《红楼梦》三维文学地图。
 
-[入画 · 荣禧堂](https://wangsquirrel.github.io/honglou-map/?view=rongxi) · [三维全景](https://wangsquirrel.github.io/honglou-map/) · [建园前俯视](https://wangsquirrel.github.io/honglou-map/?era=before&view=plan) · [建园后俯视](https://wangsquirrel.github.io/honglou-map/?view=plan) · [潇湘馆](https://wangsquirrel.github.io/honglou-map/#place=xiao) · [怡红院](https://wangsquirrel.github.io/honglou-map/#place=yi) · [荣禧堂](https://wangsquirrel.github.io/honglou-map/#place=rongxi)
+[入画 · 荣禧堂](https://wangsquirrel.github.io/honglou-map/?view=rongxi) · [三维全景](https://wangsquirrel.github.io/honglou-map/jia.html) · [建园前俯视](https://wangsquirrel.github.io/honglou-map/?era=before&view=plan) · [建园后俯视](https://wangsquirrel.github.io/honglou-map/?view=plan) · [潇湘馆](https://wangsquirrel.github.io/honglou-map/#place=xiao) · [怡红院](https://wangsquirrel.github.io/honglou-map/#place=yi) · [荣禧堂](https://wangsquirrel.github.io/honglou-map/#place=rongxi)
 
 [![绢本界画风格的荣禧堂和庭院](media/rongxi.jpg)](https://wangsquirrel.github.io/honglou-map/?view=rongxi)
 
 点「入画」，从荣禧堂前的松树和玉兰间走进画里。屋脊、花窗、庭院和花木由浏览器实时绘制。转动视角，可以从不同方向看见檐下的彩绘和门窗的格心。
 
-[![荣宁二府与大观园三维全景](media/map.jpg)](https://wangsquirrel.github.io/honglou-map/)
+[![荣宁二府与大观园三维全景](media/map.jpg)](https://wangsquirrel.github.io/honglou-map/jia.html)
 
 地图收录荣国府 10 处、宁国府 10 处、大观园 18 处。可在「导览」中选择黛玉初进贾府、宝玉试才题额、刘姥姥游大观园和中秋夜赏月四条路线。
 
@@ -62,14 +94,19 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
 
 ## 修改与发布
 
-编辑 `src/` 中的文件，运行 `python3 build.py` 重新生成 `docs/index.html`。构建只依赖 Python 3 标准库。请将修改后的源文件和更新后的网页一起提交。
+编辑 `src/` 中的文件，运行 `python3 build.py` 重新生成总图 `docs/index.html` 和三维贾府 `docs/jia.html`。构建只依赖 Python 3 标准库。请将修改后的源文件和更新后的网页一起提交。旧的地点、俯视、时期和入画链接会转到三维页，保留查询参数与地点。
 
-[线上地图](https://wangsquirrel.github.io/honglou-map/) 使用 GitHub Pages 的 **Deploy from a branch** 模式。源码保存在 `main` 分支，发布源是 `gh-pages` 分支的根目录。更新时，先把源码和构建结果提交到 `main`，再把同一版本的 `docs/index.html` 和 `docs/.nojekyll` 放到 `gh-pages` 根目录并推送。只更新 `main` 不会触发线上发布。可以到 [Actions](https://github.com/wangsquirrel/honglou-map/actions) 查看部署进度。
+日常构建直接使用 `src/world/relief.webp`。重新制备地形底图时，另行安装 numpy、Pillow、scipy 和 shapely，运行 `python3 tools/relief.py 缓存目录`。脚本按需获取公开高程和水系数据，访问网站时不会请求在线底图。
+
+[线上地图](https://wangsquirrel.github.io/honglou-map/) 使用 GitHub Pages 的 **Deploy from a branch** 模式。源码保存在 `main` 分支，发布源是 `gh-pages` 分支的根目录。更新时，先把源码和构建结果提交到 `main`，再将同一版本的 `docs/` 全部内容放到 `gh-pages` 根目录并推送。只更新 `main` 不会触发线上发布。可以到 [Actions](https://github.com/wangsquirrel/honglou-map/actions) 查看部署进度。
 
 这是一个独立的项目站点，无需创建个人主页仓库。其他静态托管服务也可直接部署 `docs/` 目录。
 
 | 文件 | 内容 |
 | --- | --- |
+| `src/world/atlas.js`、`places.json`、`tours.json` | 地理坐标、各卷位置、地名补遗和跨图故事 |
+| `src/world/scenes.js`、`painting.js` | 纸本分图、山水与城郭 |
+| `src/world/camera.js`、`reader.js`、`atlas.css`、`page.html` | 相机、地名避让、路由、地名录与界面 |
 | `src/atlas.js` | 地点、人物、回目、搜索词、路线和分站讲解 |
 | `src/layout.js` | 两期共用的平面坐标、园图换算、各地点在图上的位置 |
 | `src/estate.js`、`src/garden.js` | 府园排布、路径、水面、山石和植被 |
@@ -87,7 +124,8 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
 ```sh
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
+node tests/world.cjs
 node tests/check.cjs
 ```
 
-用 `CHROME_PATH` 可指定已有的 Chromium 程序，用 `TEST_URL` 可指定预览地址。检查覆盖两期的面宽与进深、俯视投影下的门和大厅间距、时期切换、地点和路线、检索、收藏、「入画」与地点直达链接以及无 WebGL 的兼容模式。交互测试包括鼠标平移、旋转、推进、正北锁定，以及在 Chromium 中模拟手机单指拖动、双指缩放、旋转、俯仰和双击。
+用 `CHROME_PATH` 可指定已有的 Chromium 程序。`WORLD_URL` 指向站点根目录并以斜杠结尾，`TEST_URL` 指向三维页 `jia.html`。总图检查遍历各幅分图、八条故事、旧址跳转及缩放。三维检查覆盖两期的面宽与进深、门和大厅间距、时期切换、地点和路线、检索、收藏、「入画」、直达链接、手机手势以及无 WebGL 的兼容模式。

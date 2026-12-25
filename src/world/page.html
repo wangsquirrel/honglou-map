@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee0bd">
+<meta name="description" content="一幅能走进去的《红楼梦》文学地图。循山川访京城与江南三城，入三维荣宁二府，随宝玉梦游太虚幻境。">
+<title>红楼世界 · 天下总图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='5' fill='%239c3827'/%3E%3Ctext fill='%23f6e7c2' font-size='30' x='5' y='31'%3E紅%3C/text%3E%3C/svg%3E">
+<script>
+if(/^#place=/.test(location.hash)||[...new URLSearchParams(location.search).keys()].some(k=>['era','view','flat'].includes(k)))location.replace('jia.html'+location.search+location.hash)
+</script>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="field" aria-label="红楼世界地图">
+ <canvas id="terrain" tabindex="0" aria-label="方向键平移，加减键缩放，按斜线查找地点"></canvas>
+ <div id="pins"></div>
+</main>
+<div id="texture"></div>
+<header>
+ <button class="paper" id="title" aria-label="红楼世界，回到天下总图"><span>红楼世界</span><b>漫遊</b></button>
+ <button id="back" class="paper" hidden><i data-icon="left"></i>总图</button>
+ <div class="head">
+  <button id="guide" class="paper accent"><i data-icon="path"></i>循人而游</button>
+  <button id="index" class="paper"><i data-icon="search"></i>地名录</button>
+  <div class="paper double">
+   <button id="names" aria-pressed="true" aria-label="隐藏地名" title="显示或隐藏地名"><i data-icon="labels"></i></button>
+   <button id="about" aria-label="地图与图源说明" title="地图与图源说明"><i data-icon="info"></i></button>
+  </div>
+ </div>
+</header>
+<aside id="tools" aria-label="视图">
+ <button id="north" title="恢复全图" aria-label="恢复全图">
+ <svg viewBox="0 0 56 91" aria-hidden="true">
+ <text x="28" y="17" text-anchor="middle" fill="currentColor" stroke="none" font-size="18" font-weight="bold">北</text>
+ <circle cx="28" cy="54" r="20" fill="#f1e0b7" fill-opacity=".85"/><circle cx="28" cy="54" r="16" stroke-dasharray="1 3"/>
+ <path fill="#8c3927" d="M28 22L21 55L28 51L35 55Z"/><path fill="#684837" d="M28 85L21 55L28 59L35 55Z"/>
+ <path d="M1 54H18M38 54H55"/></svg>
+ </button>
+ <div class="paper zoom"><button id="in" aria-label="放大"><i data-icon="plus"></i></button><button id="out" aria-label="缩小"><i data-icon="minus"></i></button></div>
+ <button class="paper" id="reset" aria-label="回到全图" title="回到全图"><i data-icon="reset"></i></button>
+</aside>
+<button id="extra" aria-label="进入天上与梦中"><canvas width="440" height="210" aria-hidden="true"></canvas><span>天上与梦中 <b>›</b></span></button>
+<div id="legend"><div id="scale"></div><button id="basis">借今山川绘古事 · 图说</button></div>
+<nav class="paper" id="dock" aria-label="总图与分图"></nav>
+<div id="subtitle" aria-live="polite"></div>
+<article class="paper" id="detail" aria-live="polite" hidden></article>
+<dialog class="paper" id="dialog">
+ <div class="row"><h2 id="heading"></h2><button aria-label="关闭" id="close"><i data-icon="x"></i></button></div>
+ <div id="search" hidden><div id="querybox"><i data-icon="search"></i><input type="search" id="query" placeholder="搜地点、人物、别称或回目" autocomplete="off" aria-label="搜地点、人物、别称或回目"></div>
+ <div class="row"><select id="category" aria-label="选择范围"></select><span id="count"></span></div></div>
+ <div id="list"></div>
+</dialog>
+<div id="splash">展卷中…</div>
+<img hidden id="base" alt="" src="data:image/webp;base64,RELIEF_DATA">
+<script>
+(()=>{
+'use strict';
+/*SCRIPT*/
+})();
+</script>
+</body>
+</html>

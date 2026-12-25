@@ -36,7 +36,7 @@ for(let t of tours){assert.equal(t.path.length,t.guide.length);t.path.forEach(id
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--enable-unsafe-swiftshader']});
  const errors=[];
  try{
-  const url=process.env.TEST_URL||'http://127.0.0.1:3000/';
+  const url=process.env.TEST_URL||'http://127.0.0.1:3000/jia.html';
   const p=await browser.newPage({viewport:{width:1024,height:720},reducedMotion:'reduce'});
   p.setDefaultTimeout(35000);p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});

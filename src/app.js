@@ -1,4 +1,32 @@
 const params=new URLSearchParams(location.search);
+// A cross-map story reuses the normal estate camera. Leaving the story releases
+// the camera and clears its URL so a subsequent bookmark opens the right place.
+const crossingIndex=Number(params.get('trip'));
+let crossing=params.has('trip')?crossings[crossingIndex]:null;
+let crossingStop=Number(params.get('stop'));
+let supplement=supplements.find(p=>p.name===params.get('note'));
+function releaseCrossing(){
+ if(!crossing&&!supplement)return;
+ crossing=supplement=null;
+ const u=new URL(location.href);
+ for(const k of ['trip','stop','note'])u.searchParams.delete(k);
+ try{history.replaceState(null,'',u)}catch{}
+}
+function crossStep(dir){
+ const next=crossing.steps[crossingStop+dir];
+ if(!next){
+  if(dir>0)location.href='index.html#map=all';
+  return
+ }
+ crossingStop+=dir;
+ if(!next.id){
+  location.href='index.html#map='+next.map+'&tour='+crossingIndex+'&step='+crossingStop;
+  return
+ }
+ const u=new URL(location.href);u.searchParams.set('stop',crossingStop);
+ try{history.replaceState(null,'',u)}catch{}
+ go(next.id)
+}
 const state={id:null,zone:-1,early:params.get('era')==='before',top:params.get('view')==='plan',night:false,painting:params.get('view')==='rongxi',show:true,panel:'',route:null,step:0,lens:0,playing:false,fromList:false};
 let scene=$('scene'),flat=false,software=false,gl,render,W,H,cam,view,raf,move,timer,returnCam;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -247,6 +275,7 @@ function resize(){
 }
 function stopAuto(){clearTimeout(timer);timer=0;state.playing=false;updatePlay()}
 function clearSelection(){
+ releaseCrossing();
  stopAuto();state.route=null;state.id=null;state.panel='';state.fromList=false;state.lens=0;
  if(location.hash.startsWith('#place='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
@@ -286,6 +315,7 @@ function drawer(which,search=false,q='',back=false){
  flyTo(pose,380)
 }
 function go(id,route=null,i=0,auto=false){
+ if(route||crossing&&crossing.steps[crossingStop]?.id!==id||supplement&&state.id)releaseCrossing();
  const fromList=state.panel==='catalog'||state.fromList;
  if(!byId[id].present)switchEra(false,true);
  if(!state.panel&&!state.id)returnCam={...(move?move.to:cam)};
@@ -296,6 +326,7 @@ function go(id,route=null,i=0,auto=false){
  if(auto)queue()
 }
 function step(dir,auto=false){
+ if(crossing){crossStep(dir);return}
  if(!state.id)return;
  const t=state.route;
  if(t){
@@ -336,6 +367,7 @@ function pickAt(x,y){
  return true
 }
 function bindEvents(){
+ $('toAtlas').onclick=()=>location.href='index.html#map=all';
  $('home').onclick=$('reset').onclick=$('world').onclick=()=>home();
  $('painting').onclick=enterPainting;
  $('up').onclick=()=>home(state.top);
@@ -379,6 +411,7 @@ function bindEvents(){
   else if(b.id==='prev')step(-1);
   else if(b.id==='next')step(1);
   else if(b.id==='play')play()
+  else if(b.id==='dreamEntry')location.href='index.html#map=dream&tour=1&step=2'
  });
  bindNavigation();
  window.addEventListener('resize',resize);
